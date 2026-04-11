@@ -1,4 +1,9 @@
 from mtsoo import *
+import csv
+import os
+import random
+import string
+import csv
 
 def cea(functions, config, callback=None):
   # unpacking hyper-parameters
@@ -27,6 +32,25 @@ def cea(functions, config, callback=None):
   population = population[sort_index]
   skill_factor = skill_factor[sort_index]
   factorial_cost = factorial_cost[sort_index]
+
+  ###################################################
+  # ensure folder exists 
+  os.makedirs("outputs", exist_ok=True)
+  # generate unique filename
+  while True:
+      rand_code = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
+      filename = f"outputs/cea/cea_{rand_code}.csv"
+      
+      if not os.path.exists(filename):
+          break  # found unused name
+      
+  # logger
+  log_file = open(filename, "w", newline="")
+  writer = csv.writer(log_file)
+
+  header = ["generation"] + [f"fitness_task_{i}" for i in range(K)] + ["fitness_avg"]
+  writer.writerow(header)
+  ###################################################
 
   # evolve
   iterator = trange(T)
@@ -75,6 +99,12 @@ def cea(functions, config, callback=None):
     results = get_optimization_results(t, population, factorial_cost, scalar_fitness, skill_factor, message)
     if callback:
       callback(results)
+    
+    ########################################################
+    fitness_values = [res.fun for res in results]
+    avg_fitness = sum(fitness_values) / len(fitness_values)
+    writer.writerow([t] + fitness_values + [avg_fitness])
+    ########################################################
 
     desc = 'gen:{} fitness:{} message:{}'.format(t, ' '.join('{:0.6f}'.format(res.fun) for res in results), message)
     iterator.set_description(desc)
