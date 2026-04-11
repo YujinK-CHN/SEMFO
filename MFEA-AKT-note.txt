@@ -1,0 +1,99 @@
+Each task has:
+Its own objective function f(x);
+Its own dimensionality D;
+​Possibly its own landscape. (shifted, rotated, etc.)
+
+Example with 5 tasks
+You could have:
+Task 1: Rastrigin function (10D)
+Task 2: Rastrigin (20D, shifted)
+Task 3: Sphere function (15D)
+Task 4: Ackley function (10D)
+Task 5: Rosenbrock function (25D)
+
+You have ONE population of 50 individuals shared across ALL tasks.
+Each individual:
+Has a solution vector
+Has a skill factor (task assignment)
+
+----------------------------------------------
+
+Step 1: Define unified dimension
+D=max(D_k)
+
+From the example:
+Max dimension = 25
+So every individual has a 25-dimensional vector
+
+----------------------------------------------
+
+Step 2: How each task uses the vector
+Each task only uses part of the vector:
+| Task         | Uses variables     |
+| ------------ | ------------------ |
+| Task 1 (10D) | first 10 variables |
+| Task 2 (20D) | first 20 variables |
+| Task 3 (15D) | first 15 variables |
+| Task 4 (10D) | first 10 variables |
+| Task 5 (25D) | all 25 variables   |
+
+Question
+In MFEA-AKT, there are multiple crossover operators, they provide that 
+different optimization problems may require different configurations of 
+crossover for knowledge transfer across tasks. However, their results 
+show that their method in many benchmarks (e.g., MO NIMS2, MO PILS, 
+SO NIMS, etc,) converage to a single crossover operator at the end. 
+What is inside the benchmark, multiple tasks?
+
+Answer:
+Each benchmark instance = a set of tasks solved simultaneously
+The task relationships are fixed within a benchmark. 
+
+----------------------------------------------
+
+At initialization:
+
+Each of the 50 individuals:
+Gets a random vector (25D)
+Gets assigned a skill factor (one of the 5 tasks)
+
+So you might have:
+
+10 individuals working on Task 1
+8 on Task 2
+12 on Task 3
+etc.
+
+----------------------------------------------
+
+Each individual:
+
+Is evaluated ONLY on its skill factor task
+
+But during crossover:
+
+Individuals from different tasks can mate
+
+----------------------------------------------
+
+For MO:
+You have multiple tasks, and each task is multi-objective.
+
+----------------------------------------------
+
+Question:
+One more question, The purpose of using a method is like to 
+solve a problem, for MFEA seems like the goal is to get an individual/solution 
+that can solve multiple tasks, right? However, the individual in population 
+seems only evaluated on a single task based on its inherited skill factor.
+
+Answer:
+No—MFEA is NOT trying to find one individual that solves all tasks simultaneously.
+It’s trying to solve multiple tasks at the same time using a shared population.
+
+In Multifactorial Evolutionary Algorithm, the goal is:
+For each task, find its best solution. One solution per task. Not one universal solution.
+
+-----------------------------------------------
+
+Their method leak attention to selection strategy and mutation. And those are what can be complemented by SESiL.
