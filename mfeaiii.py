@@ -94,7 +94,7 @@ def mfeaiii(functions, config, callback=None):
     scalar_fitness = scalar_fitness[sort_index]
 
     # optimization info
-    message = {'algorithm': 'mfeaii', 'rmp':round(rmp_matrix[0, 1], 1)}
+    message = {'algorithm': 'mfea-s', 'rmp':round(rmp_matrix[0, 1], 1)}
     results = get_optimization_results(t, population, factorial_cost, scalar_fitness, skill_factor, message)
     if callback:
       callback(results)
