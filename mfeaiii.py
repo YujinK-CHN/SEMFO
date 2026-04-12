@@ -1,6 +1,6 @@
 from mtsoo import *
 
-def mfeaii(functions, config, callback=None):
+def mfeaiii(functions, config, callback=None):
   # unpacking hyper-parameters
   K = len(functions)
   N = config['pop_size'] * K

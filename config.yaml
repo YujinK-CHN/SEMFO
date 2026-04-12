@@ -1,8 +1,8 @@
 repeat: 28
 pop_size: 50
 num_iter: 5000
-sbxdi: 10
-pmdi: 10
+sbxdi: 15
+pmdi: 15
 pswap: 0.5
 dimension: 50
 rmp: 0.3
