@@ -62,7 +62,8 @@ def plot_results(base_dir, column):
         if not os.path.isdir(algo_path):
             continue
 
-        avg_curve = normalize_curve(load_algorithm_data(algo_path, column), mode="zscore")
+        avg_curve = load_algorithm_data(algo_path, column)
+        #avg_curve = normalize_curve(load_algorithm_data(algo_path, column), mode="zscore")
 
         if avg_curve is None:
             print(f"[WARNING] {algo} missing column: {column}")
@@ -71,9 +72,10 @@ def plot_results(base_dir, column):
         plt.plot(avg_curve, label=algo)
 
     plt.xlabel("Generation")
-    plt.ylabel(column)
-    plt.yscale("log")
-    plt.title(f"{column} comparison")
+    plt.ylabel(f"log(fitness)")
+    #plt.yscale("log")
+    plt.yscale("symlog", linthresh=1e-4)
+    plt.title(f"Comparison")
     plt.legend()
     plt.grid(True)
     plt.tight_layout()
