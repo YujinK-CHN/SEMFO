@@ -42,7 +42,7 @@ def mfea(functions, config, callback=None):
   # generate unique filename
   while True:
       rand_code = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
-      filename = f"outputs/mfea/mfea_{rand_code}.csv"
+      filename = f"outputs/CIHS/mfea/mfea_{rand_code}.csv"
       
       if not os.path.exists(filename):
           break  # found unused name
