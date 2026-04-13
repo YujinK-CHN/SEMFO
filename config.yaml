@@ -1,6 +1,6 @@
-repeat: 1
+repeat: 30
 pop_size: 50
-num_iter: 5
+num_iter: 5000
 sbxdi: 15
 pmdi: 15
 pswap: 0.5

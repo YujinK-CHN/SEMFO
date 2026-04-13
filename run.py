@@ -3,6 +3,7 @@ from cea import cea
 from mfea import mfea
 from mfeaii import mfeaii
 from mfeaiii import mfeaiii
+from mfeaiv import mfeaiv
 from scipy.io import savemat
 
 def callback(res):
@@ -22,7 +23,7 @@ def main():
     mfeaii(functions, config, callback)
     '''
     print('[+] MFEA-S - %d/%d' % (exp_id, config['repeat']))
-    mfeaiii(functions, config, callback)
+    mfeaiv(functions, config, callback)
     
 
 if __name__ == '__main__':

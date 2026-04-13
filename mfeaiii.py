@@ -31,7 +31,7 @@ def compute_score_matrix(population, skill_factor, fitness, rmp):
     S = sim * F
 
     # sharpen selection pressure
-    S = S ** 10
+    S = S ** 5
 
     np.fill_diagonal(S, 0.0)
     return S
@@ -41,21 +41,20 @@ def compute_score_matrix(population, skill_factor, fitness, rmp):
 # 2. Pair selection (faster + less strict + fewer failures)
 # -------------------------------------------------
 def select_pairs(S, max_attempts=5):
-    N = S.shape[0]
+    n = S.shape[0]
 
-    row_sums = S.sum(axis=1, keepdims=True) + 1e-12
     P = S / S.sum(axis=1)
 
-    selected_mask = np.zeros(N, dtype=bool)
+    selected_mask = np.zeros(n, dtype=bool)
     pairs = []
 
     for _ in range(max_attempts):
-        for i in range(N):
+        for i in range(n):
             if selected_mask[i]:
                 continue
 
             probs = P[i]
-            print(np.max(probs))
+            #print(np.max(probs))
             masked = probs * (~selected_mask)
             masked[i] = 0
 
@@ -72,7 +71,7 @@ def select_pairs(S, max_attempts=5):
                 continue
 
             masked = masked / s
-            j = np.random.choice(N, p=masked)
+            j = np.random.choice(n, p=masked)
 
             # softer bidirectional check
             probs_j = P[j]
@@ -84,7 +83,7 @@ def select_pairs(S, max_attempts=5):
 
             if s_j > 0:
                 masked_j /= s_j
-                j_choice = np.random.choice(N, p=masked_j)
+                j_choice = np.random.choice(n, p=masked_j)
 
                 # relaxed condition (KEY improvement)
                 if j_choice == i or np.random.rand() < 0.5:
@@ -119,8 +118,8 @@ def reproduce(population, skill_factor, pairs, selected, N, sbxdi, pmdi):
         sf1, sf2 = skill_factor[i], skill_factor[j]
 
         c1, c2 = sbx_crossover(p1, p2, sbxdi)
-        c1 = mutate(c1, pmdi)
-        c2 = mutate(c2, pmdi)
+        #c1 = mutate(c1, pmdi)
+        #c2 = mutate(c2, pmdi)
 
         append_pop(c1)
         append_pop(c2)
@@ -174,14 +173,14 @@ def mfeaiii(functions, config, callback=None):
   population = population[sort_index]
   skill_factor = skill_factor[sort_index]
   factorial_cost = factorial_cost[sort_index]
-  '''
+  ''''''
   ###################################################
   # ensure folder exists 
   os.makedirs("outputs", exist_ok=True)
   # generate unique filename
   while True:
       rand_code = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
-      filename = f"outputs/CIHS/mfea-s/mfeaiii_{rand_code}.csv"
+      filename = f"outputs/CIHS/mfeaiii/mfeaiii_{rand_code}.csv"
       
       if not os.path.exists(filename):
           break  # found unused name
@@ -193,7 +192,7 @@ def mfeaiii(functions, config, callback=None):
   header = ["generation"] + [f"fitness_task_{i}" for i in range(K)] + ["fitness_avg"]
   writer.writerow(header)
   ###################################################
-  '''
+  
   # evolve
   iterator = trange(T)
   for t in iterator:
@@ -210,7 +209,6 @@ def mfeaiii(functions, config, callback=None):
     
     score_matrix = compute_score_matrix(population, skill_factor, scalar_fitness, rmp_matrix)
     pairs, selected = select_pairs(score_matrix, max_attempts=100)
-    print(pairs)
     population, sf = reproduce(population, skill_factor, pairs, selected, len(population), sbxdi, pmdi)
 
     # evaluate
@@ -235,13 +233,13 @@ def mfeaiii(functions, config, callback=None):
     results = get_optimization_results(t, population, factorial_cost, scalar_fitness, skill_factor, message)
     if callback:
       callback(results)
-    '''
+    ''''''
     ########################################################
     fitness_values = [res.fun for res in results]
     avg_fitness = sum(fitness_values) / len(fitness_values)
     writer.writerow([t] + fitness_values + [avg_fitness])
     ########################################################
-    '''
+    
     desc = 'gen:{} fitness:{} message:{}'.format(t, ' '.join('{:0.6f}'.format(res.fun) for res in results), message)
     iterator.set_description(desc)
 
