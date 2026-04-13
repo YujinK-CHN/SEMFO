@@ -13,7 +13,7 @@ def main():
   functions = CI_HS().functions
 
   for exp_id in range(config['repeat']):
-    
+    '''
     print('[+] EA - %d/%d' % (exp_id, config['repeat']))
     cea(functions, config, callback)
     print('[+] MFEA - %d/%d' % (exp_id, config['repeat']))
@@ -23,7 +23,7 @@ def main():
     '''
     print('[+] MFEA-S - %d/%d' % (exp_id, config['repeat']))
     mfeaiii(functions, config, callback)
-    '''
+    
 
 if __name__ == '__main__':
   main()

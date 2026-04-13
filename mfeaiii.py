@@ -1,4 +1,150 @@
 from mtsoo import *
+import csv
+import os
+import random
+import string
+import numpy as np
+
+# -------------------------------------------------
+# 1. Score matrix (vectorized + stronger selection)
+# -------------------------------------------------
+def compute_score_matrix(population, skill_factor, fitness, rmp):
+    fit = np.asarray(fitness)
+
+    # normalize fitness (higher is better)
+    fit_norm = (fit.max() - fit) / (fit.max() - fit.min() + 1e-12)
+
+    # pairwise fitness (bias toward stronger parent)
+    f_i = fit_norm[:, None]
+    f_j = fit_norm[None, :]
+    F = 0.7 * np.maximum(f_i, f_j) + 0.3 * np.minimum(f_i, f_j)
+
+    sf = np.asarray(skill_factor)
+
+    # similarity matrix
+    sim = (sf[:, None] == sf[None, :]).astype(float)
+
+    # cross-task similarity via rmp
+    cross_sim = rmp[sf[:, None], sf[None, :]]
+    sim[sim == 0] = cross_sim[sim == 0]
+
+    S = sim * F
+
+    # sharpen selection pressure
+    S = S ** 10
+
+    np.fill_diagonal(S, 0.0)
+    return S
+
+
+# -------------------------------------------------
+# 2. Pair selection (faster + less strict + fewer failures)
+# -------------------------------------------------
+def select_pairs(S, max_attempts=5):
+    N = S.shape[0]
+
+    row_sums = S.sum(axis=1, keepdims=True) + 1e-12
+    P = S / S.sum(axis=1)
+
+    selected_mask = np.zeros(N, dtype=bool)
+    pairs = []
+
+    for _ in range(max_attempts):
+        for i in range(N):
+            if selected_mask[i]:
+                continue
+
+            probs = P[i]
+            print(np.max(probs))
+            masked = probs * (~selected_mask)
+            masked[i] = 0
+
+            s = masked.sum()
+            if s == 0:
+                # fallback: random pairing
+                candidates = np.where(~selected_mask)[0]
+                candidates = candidates[candidates != i]
+                if len(candidates) > 0:
+                    j = np.random.choice(candidates)
+                    pairs.append((i, j))
+                    selected_mask[i] = True
+                    selected_mask[j] = True
+                continue
+
+            masked = masked / s
+            j = np.random.choice(N, p=masked)
+
+            # softer bidirectional check
+            probs_j = P[j]
+            masked_j = probs_j * (~selected_mask)
+            masked_j[j] = 0
+
+            s_j = masked_j.sum()
+            accept = False
+
+            if s_j > 0:
+                masked_j /= s_j
+                j_choice = np.random.choice(N, p=masked_j)
+
+                # relaxed condition (KEY improvement)
+                if j_choice == i or np.random.rand() < 0.5:
+                    accept = True
+            else:
+                accept = True
+
+            if accept:
+                pairs.append((i, j))
+                selected_mask[i] = True
+                selected_mask[j] = True
+
+    selected = set(np.where(selected_mask)[0])
+    return pairs, selected
+
+
+# -------------------------------------------------
+# 3. Reproduction (same logic, minor speedups)
+# -------------------------------------------------
+def reproduce(population, skill_factor, pairs, selected, N, sbxdi, pmdi):
+
+    new_pop = []
+    new_sf  = []
+
+    append_pop = new_pop.append
+    append_sf  = new_sf.append
+    rand = np.random.rand
+
+    # crossover for pairs
+    for i, j in pairs:
+        p1, p2 = population[i], population[j]
+        sf1, sf2 = skill_factor[i], skill_factor[j]
+
+        c1, c2 = sbx_crossover(p1, p2, sbxdi)
+        c1 = mutate(c1, pmdi)
+        c2 = mutate(c2, pmdi)
+
+        append_pop(c1)
+        append_pop(c2)
+
+        append_sf(sf1 if rand() < 0.5 else sf2)
+        append_sf(sf1 if rand() < 0.5 else sf2)
+
+    # mutation for loners
+    for i in range(N):
+        if i not in selected:
+            p = population[i]
+            c = mutate(p.copy(), pmdi)
+            append_pop(c)
+            append_sf(skill_factor[i])
+
+    # ensure population size = N
+    while len(new_pop) < N:
+        i = np.random.randint(0, N)
+        p = population[i]
+        c = mutate(p.copy(), pmdi)
+        append_pop(c)
+        append_sf(skill_factor[i])
+
+    return np.asarray(new_pop[:N]), np.asarray(new_sf[:N])
 
 def mfeaiii(functions, config, callback=None):
   # unpacking hyper-parameters
@@ -28,7 +174,26 @@ def mfeaiii(functions, config, callback=None):
   population = population[sort_index]
   skill_factor = skill_factor[sort_index]
   factorial_cost = factorial_cost[sort_index]
+  '''
+  ###################################################
+  # ensure folder exists 
+  os.makedirs("outputs", exist_ok=True)
+  # generate unique filename
+  while True:
+      rand_code = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
+      filename = f"outputs/CIHS/mfea-s/mfeaiii_{rand_code}.csv"
+      
+      if not os.path.exists(filename):
+          break  # found unused name
+      
+  # logger
+  log_file = open(filename, "w", newline="")
+  writer = csv.writer(log_file)
 
+  header = ["generation"] + [f"fitness_task_{i}" for i in range(K)] + ["fitness_avg"]
+  writer.writerow(header)
+  ###################################################
+  '''
   # evolve
   iterator = trange(T)
   for t in iterator:
@@ -42,39 +207,11 @@ def mfeaiii(functions, config, callback=None):
     # learn rmp
     subpops    = get_subpops(population, skill_factor, N)
     rmp_matrix = learn_rmp(subpops, D)
-
-    # select pair to crossover
-    for i in range(0, N, 2):
-      p1, p2 = population[i], population[i + 1]
-      sf1, sf2 = skill_factor[i], skill_factor[i + 1]
-
-      # crossover
-      if sf1 == sf2:
-        c1, c2 = sbx_crossover(p1, p2, sbxdi)
-        c1 = mutate(c1, pmdi)
-        c2 = mutate(c2, pmdi)
-        c1, c2 = variable_swap(c1, c2, pswap)
-        skill_factor[N + i] = sf1
-        skill_factor[N + i + 1] = sf1
-      elif sf1 != sf2 and np.random.rand() < rmp_matrix[sf1, sf2]:
-        c1, c2 = sbx_crossover(p1, p2, sbxdi)
-        c1 = mutate(c1, pmdi)
-        c2 = mutate(c2, pmdi)
-        # c1, c2 = variable_swap(c1, c2, pswap)
-        if np.random.rand() < 0.5: skill_factor[N + i] = sf1
-        else: skill_factor[N + i] = sf2
-        if np.random.rand() < 0.5: skill_factor[N + i + 1] = sf1
-        else: skill_factor[N + i + 1] = sf2
-      else:
-        p2  = find_relative(population, skill_factor, sf1, N)
-        c1, c2 = sbx_crossover(p1, p2, sbxdi)
-        c1 = mutate(c1, pmdi)
-        c2 = mutate(c2, pmdi)
-        c1, c2 = variable_swap(c1, c2, pswap)
-        skill_factor[N + i] = sf1
-        skill_factor[N + i + 1] = sf1
-
-      population[N + i, :], population[N + i + 1, :] = c1[:], c2[:]
+    
+    score_matrix = compute_score_matrix(population, skill_factor, scalar_fitness, rmp_matrix)
+    pairs, selected = select_pairs(score_matrix, max_attempts=100)
+    print(pairs)
+    population, sf = reproduce(population, skill_factor, pairs, selected, len(population), sbxdi, pmdi)
 
     # evaluate
     for i in range(N, 2 * N):
@@ -98,6 +235,20 @@ def mfeaiii(functions, config, callback=None):
     results = get_optimization_results(t, population, factorial_cost, scalar_fitness, skill_factor, message)
     if callback:
       callback(results)
-
+    '''
+    ########################################################
+    fitness_values = [res.fun for res in results]
+    avg_fitness = sum(fitness_values) / len(fitness_values)
+    writer.writerow([t] + fitness_values + [avg_fitness])
+    ########################################################
+    '''
     desc = 'gen:{} fitness:{} message:{}'.format(t, ' '.join('{:0.6f}'.format(res.fun) for res in results), message)
     iterator.set_description(desc)
+
+'''
+Your new method:
+✅ adaptive pairing
+✅ high-quality individuals mate more
+✅ cross-task transfer controlled by RMP
+✅ avoids bad pairings probabilistically
+'''

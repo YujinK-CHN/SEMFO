@@ -3,7 +3,6 @@ import csv
 import os
 import random
 import string
-import csv
 
 def mfeaii(functions, config, callback=None):
   # unpacking hyper-parameters
