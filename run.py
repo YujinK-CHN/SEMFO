@@ -12,7 +12,7 @@ def callback(res):
 
 def main():
   config = load_config()
-  functions = CI_MS().functions
+  functions = CI_LS().functions
 
   for exp_id in range(config['repeat']):
     ''''''

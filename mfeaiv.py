@@ -78,7 +78,7 @@ def mfeaiv(functions, config, callback=None):
     # -------------------------
     # logging setup
     # -------------------------
-    os.makedirs("outputs/CIMS/mfeaiv", exist_ok=True)
+    os.makedirs("outputs/CILS/mfeaiv", exist_ok=True)
 
     while True:
         rand_code = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
