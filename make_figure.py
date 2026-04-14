@@ -83,7 +83,7 @@ def plot_results(base_dir, column):
 
 
 if __name__ == "__main__":
-    base_dir = "outputs/CILS"  # root folder
+    base_dir = "outputs/NIHS"  # root folder
 
     #column = input("Enter column name (e.g., fitness_avg): ")
     column = "fitness_avg"
