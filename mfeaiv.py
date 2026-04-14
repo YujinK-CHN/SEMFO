@@ -78,11 +78,11 @@ def mfeaiv(functions, config, callback=None):
     # -------------------------
     # logging setup
     # -------------------------
-    os.makedirs("outputs/NIHS/mfeaiv", exist_ok=True)
+    os.makedirs("outputs/NIMS/mfeaiv", exist_ok=True)
 
     while True:
         rand_code = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
-        filename = f"outputs/NIHS/mfeaiv/mfeaiv_{rand_code}.csv"
+        filename = f"outputs/NIMS/mfeaiv/mfeaiv_{rand_code}.csv"
         if not os.path.exists(filename):
             break
 
