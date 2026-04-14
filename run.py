@@ -22,8 +22,9 @@ def main():
     mfea(functions, config, callback)
     print('[+] MFEAII - %d/%d' % (exp_id, config['repeat']))
     mfeaii(functions, config, callback)
-    
-    print('[+] MFEA-S - %d/%d' % (exp_id, config['repeat']))
+    print('[+] MFEAIV - %d/%d' % (exp_id, config['repeat']))
+    mfeaiv(functions, config, callback)
+    print('[+] MFEAV - %d/%d' % (exp_id, config['repeat']))
     mfeav(functions, config, callback)
     
 
