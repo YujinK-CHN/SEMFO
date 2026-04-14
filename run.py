@@ -4,6 +4,7 @@ from mfea import mfea
 from mfeaii import mfeaii
 from mfeaiii import mfeaiii
 from mfeaiv import mfeaiv
+from mfeav import mfeav
 from scipy.io import savemat
 
 def callback(res):
@@ -11,19 +12,19 @@ def callback(res):
 
 def main():
   config = load_config()
-  functions = CI_HS().functions
+  functions = CI_MS().functions
 
   for exp_id in range(config['repeat']):
-    '''
+    ''''''
     print('[+] EA - %d/%d' % (exp_id, config['repeat']))
     cea(functions, config, callback)
     print('[+] MFEA - %d/%d' % (exp_id, config['repeat']))
     mfea(functions, config, callback)
     print('[+] MFEAII - %d/%d' % (exp_id, config['repeat']))
     mfeaii(functions, config, callback)
-    '''
+    
     print('[+] MFEA-S - %d/%d' % (exp_id, config['repeat']))
-    mfeaiv(functions, config, callback)
+    mfeav(functions, config, callback)
     
 
 if __name__ == '__main__':

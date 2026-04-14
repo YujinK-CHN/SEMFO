@@ -96,4 +96,10 @@ For each task, find its best solution. One solution per task. Not one universal 
 
 -----------------------------------------------
 
-Their method leak attention to selection strategy and mutation. And those are what can be complemented by SESiL.
+mfeaii - original
+mfeaiii - full sesil mating
+mfeaiv - no loners, bidirectional compatibility with RMP and fitness
+mfeav - mfeaiv + differentiable mutation.
+
+mfeav-swap - small change to the results with pswap.
+mfeav-ns - no swap

@@ -87,5 +87,8 @@ if __name__ == "__main__":
 
     #column = input("Enter column name (e.g., fitness_avg): ")
     column = "fitness_avg"
-
+    plot_results(base_dir, column)
+    column = "fitness_task_0"
+    plot_results(base_dir, column)
+    column = "fitness_task_1"
     plot_results(base_dir, column)

@@ -39,7 +39,7 @@ def mfeaii(functions, config, callback=None):
   # generate unique filename
   while True:
       rand_code = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
-      filename = f"outputs/CIHS/mfeaii/mfeaii_{rand_code}.csv"
+      filename = f"outputs/CIMS/mfeaii/mfeaii_{rand_code}.csv"
       
       if not os.path.exists(filename):
           break  # found unused name
