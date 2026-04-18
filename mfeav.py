@@ -135,7 +135,7 @@ def mfeav(functions, config, callback=None):
 
     while True:
         rand_code = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
-        filename = f"outputs/NIMS/mfeav/mfeav_{rand_code}.csv"
+        filename = f"outputs/NIMS/results/mfeav/mfeav_{rand_code}.csv"
         if not os.path.exists(filename):
             break
 
