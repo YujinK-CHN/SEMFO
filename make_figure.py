@@ -74,7 +74,7 @@ def plot_results(base_dir, column):
     plt.xlabel("Generation")
     plt.ylabel(f"log(fitness)")
     #plt.yscale("log")
-    plt.yscale("symlog", linthresh=1e-4)
+    plt.yscale("symlog", linthresh=1e-6)
     plt.title(f"Comparison")
     plt.legend()
     plt.grid(True)
@@ -83,12 +83,14 @@ def plot_results(base_dir, column):
 
 
 if __name__ == "__main__":
-    base_dir = "outputs/NIMS"  # root folder
+    base_dir = "outputs/results/NIMS_CILS"  # root folder
 
     #column = input("Enter column name (e.g., fitness_avg): ")
-    column = "fitness_avg"
-    plot_results(base_dir, column)
     column = "fitness_task_0"
     plot_results(base_dir, column)
     column = "fitness_task_1"
+    plot_results(base_dir, column)
+    column = "fitness_task_2"
+    plot_results(base_dir, column)
+    column = "fitness_task_3"
     plot_results(base_dir, column)
