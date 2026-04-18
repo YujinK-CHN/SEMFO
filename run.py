@@ -12,21 +12,28 @@ def callback(res):
 
 def main():
   config = load_config()
-  functions = NI_MS().functions
+  functions1 = NI_MS().functions
+  functions2 = CI_LS().functions
+  functions = functions1 + functions2
+  print(functions)
 
   for exp_id in range(config['repeat']):
     ''''''
     print('[+] EA - %d/%d' % (exp_id, config['repeat']))
     cea(functions, config, callback)
+  
     print('[+] MFEA - %d/%d' % (exp_id, config['repeat']))
     mfea(functions, config, callback)
+    
     print('[+] MFEAII - %d/%d' % (exp_id, config['repeat']))
     mfeaii(functions, config, callback)
+    
     print('[+] MFEAIV - %d/%d' % (exp_id, config['repeat']))
     mfeaiv(functions, config, callback)
+
     print('[+] MFEAV - %d/%d' % (exp_id, config['repeat']))
     mfeav(functions, config, callback)
-    
+    ''''''
 
 if __name__ == '__main__':
   main()

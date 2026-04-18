@@ -8,7 +8,7 @@ from tqdm import trange
 
 
 # =========================================================
-# Helper functions (NEW)
+# Helper functions
 # =========================================================
 def differ_mutation(x_i, population, skill_factor, sf_i, N,
                    F_cr=0.8, F_xc=0.2):
@@ -89,9 +89,6 @@ def mating_score(i, j, skill_factor, fitness, rmp_matrix):
     return fit_term * rmp_term
 
 
-# =========================================================
-# MAIN ALGORITHM (MODIFIED MFEA-II)
-# =========================================================
 
 def mfeav(functions, config, callback=None):
 
@@ -131,11 +128,11 @@ def mfeav(functions, config, callback=None):
     # -------------------------
     # logging setup
     # -------------------------
-    os.makedirs("outputs/NIMS/mfeav", exist_ok=True)
+    os.makedirs("outputs/results/", exist_ok=True)
 
     while True:
         rand_code = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
-        filename = f"outputs/NIMS/results/mfeav/mfeav_{rand_code}.csv"
+        filename = f"outputs/results/NIMS_CILS/mfeav/mfeav_{rand_code}.csv"
         if not os.path.exists(filename):
             break
 

@@ -33,13 +33,15 @@ def mfeaii(functions, config, callback=None):
   skill_factor = skill_factor[sort_index]
   factorial_cost = factorial_cost[sort_index]
 
+  print(skill_factor)
+
   ###################################################
   # ensure folder exists 
   os.makedirs("outputs", exist_ok=True)
   # generate unique filename
   while True:
       rand_code = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
-      filename = f"outputs/NIMS/results/mfeaii/mfeaii_{rand_code}.csv"
+      filename = f"outputs/results/NIMS_CILS/mfeaii/mfeaii_{rand_code}.csv"
       
       if not os.path.exists(filename):
           break  # found unused name

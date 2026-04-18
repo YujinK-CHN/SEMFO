@@ -8,7 +8,7 @@ import numpy as np
 # -------------------------------------------------
 # 1. Score matrix (vectorized + stronger selection)
 # -------------------------------------------------
-def compute_score_matrix(population, skill_factor, fitness, rmp):
+def compute_score_matrix(skill_factor, fitness, rmp):
     fit = np.asarray(fitness)
 
     # normalize fitness (higher is better)
@@ -99,9 +99,64 @@ def select_pairs(S, max_attempts=5):
     selected = set(np.where(selected_mask)[0])
     return pairs, selected
 
+# -------------------------------------------------
+# 3. Differentiable mutation
+# -------------------------------------------------
+def differ_mutate(x_i, population, skill_factor, sf_i, N,
+                   F_cr=0.8, F_xc=0.2):
+    """
+    Differentiable-style DE mutation:
+    
+    v_i = x_i 
+          + F_cr * (x_b - x_i)
+          + F_xc * (x_r2 - x_r3)
+
+    - x_b: best individual in same task
+    - x_r2, x_r3: random individuals (same task preferred)
+    """
+
+    D = len(x_i)
+
+    # -------------------------
+    # find same-task indices
+    # -------------------------
+    same_task_idx = np.where(skill_factor[:N] == sf_i)[0]
+
+    # fallback if too small
+    if len(same_task_idx) < 3:
+        same_task_idx = np.arange(N)
+
+    # -------------------------
+    # BEST individual (x_b)
+    # -------------------------
+    x_b = population[same_task_idx[0]]  # population already sorted
+
+    # -------------------------
+    # random distinct indices
+    # -------------------------
+    r = np.random.choice(same_task_idx, 3, replace=False)
+    x_r1 = population[r[0]]
+    x_r2 = population[r[1]]
+    x_r3 = population[r[2]]
+
+    # -------------------------
+    # DIFFERENTIABLE mutation
+    # -------------------------
+    v = (
+        x_i
+        + F_cr * (x_b - x_i)
+        + F_xc * (x_r2 - x_r3)
+    )
+
+    # -------------------------
+    # keep bounds [0,1]
+    # -------------------------
+    v = np.clip(v, 0.0, 1.0)
+
+    return v
 
 # -------------------------------------------------
-# 3. Reproduction (same logic, minor speedups)
+# 4. Reproduction (same logic, minor speedups)
 # -------------------------------------------------
 def reproduce(population, skill_factor, pairs, selected, N, sbxdi, pmdi):
 
@@ -118,8 +173,8 @@ def reproduce(population, skill_factor, pairs, selected, N, sbxdi, pmdi):
         sf1, sf2 = skill_factor[i], skill_factor[j]
 
         c1, c2 = sbx_crossover(p1, p2, sbxdi)
-        #c1 = mutate(c1, pmdi)
-        #c2 = mutate(c2, pmdi)
+        c1 = mutate(c1, pmdi)
+        c2 = mutate(c2, pmdi)
 
         append_pop(c1)
         append_pop(c2)
@@ -131,7 +186,7 @@ def reproduce(population, skill_factor, pairs, selected, N, sbxdi, pmdi):
     for i in range(N):
         if i not in selected:
             p = population[i]
-            c = mutate(p.copy(), pmdi)
+            c = differ_mutate(p.copy(), pmdi)
             append_pop(c)
             append_sf(skill_factor[i])
 
@@ -139,11 +194,14 @@ def reproduce(population, skill_factor, pairs, selected, N, sbxdi, pmdi):
     while len(new_pop) < N:
         i = np.random.randint(0, N)
         p = population[i]
-        c = mutate(p.copy(), pmdi)
+        c = differ_mutate(p.copy(), pmdi)
         append_pop(c)
         append_sf(skill_factor[i])
 
     return np.asarray(new_pop[:N]), np.asarray(new_sf[:N])
+
+
+
 
 def mfeaiii(functions, config, callback=None):
   # unpacking hyper-parameters
@@ -207,7 +265,7 @@ def mfeaiii(functions, config, callback=None):
     subpops    = get_subpops(population, skill_factor, N)
     rmp_matrix = learn_rmp(subpops, D)
     
-    score_matrix = compute_score_matrix(population, skill_factor, scalar_fitness, rmp_matrix)
+    score_matrix = compute_score_matrix(skill_factor, scalar_fitness, rmp_matrix)
     pairs, selected = select_pairs(score_matrix, max_attempts=100)
     population, sf = reproduce(population, skill_factor, pairs, selected, len(population), sbxdi, pmdi)
 
@@ -244,9 +302,5 @@ def mfeaiii(functions, config, callback=None):
     iterator.set_description(desc)
 
 '''
-Your new method:
-✅ adaptive pairing
-✅ high-quality individuals mate more
-✅ cross-task transfer controlled by RMP
-✅ avoids bad pairings probabilistically
+over-exploiting early structure and killing diversity too fast.
 '''
