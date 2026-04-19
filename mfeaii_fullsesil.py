@@ -84,6 +84,9 @@ def mfeaii_fullsesil(functions, config, callback=None):
     skill_factor = np.array([i % K for i in range(2 * N)])
     factorial_cost = np.full([2 * N, K], np.inf)
 
+    p_sesil = config.get('p_sesil', 1.0)
+    tau = config.get('temperature', 0.7)
+
     # ---- init evaluation ----
     for i in range(2 * N):
         sf = skill_factor[i]
