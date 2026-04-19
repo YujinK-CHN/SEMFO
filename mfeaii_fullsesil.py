@@ -64,7 +64,7 @@ def bidirectional_score(i, j, skill_factor, fitness, rmp_matrix):
 
 
 # =========================================================
-# MAIN ALGORITHM (MODIFIED)
+# MAIN ALGORITHM
 # =========================================================
 
 def mfeaii_fullsesil(functions, config, callback=None):
