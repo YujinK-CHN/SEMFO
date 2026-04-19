@@ -69,14 +69,17 @@ def bidirectional_score(i, j, skill_factor, fitness, rmp_matrix):
 
 def mfeaii_fullsesil(functions, config, callback=None):
 
+    # -------------------------
+    # unpacking hyper-parameters
+    # -------------------------
     K = len(functions)
     N = config['pop_size'] * K
     D = config['dimension']
     T = config['num_iter']
-
-    p_sesil = config.get('p_sesil', 0.5)
-    tau = config.get('temperature', 0.7)
-
+    sbxdi = config['sbxdi']
+    pmdi  = config['pmdi']
+    pswap = config['pswap']
+    rmp_matrix = np.zeros([K, K])
     population = np.random.rand(2 * N, D)
     skill_factor = np.array([i % K for i in range(2 * N)])
     factorial_cost = np.full([2 * N, K], np.inf)
@@ -100,7 +103,7 @@ def mfeaii_fullsesil(functions, config, callback=None):
 
     while True:
         rand_code = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
-        filename = f"outputs/results/NIMS_CILS/mfeaii-psesil/mfeaiv_{rand_code}.csv"
+        filename = f"outputs/results/NIMS_CILS/mfeaii-fullsesil/mfeaiii_{rand_code}.csv"
         if not os.path.exists(filename):
             break
 
@@ -110,7 +113,8 @@ def mfeaii_fullsesil(functions, config, callback=None):
     header = ["generation"] + [f"fitness_task_{i}" for i in range(K)] + ["fitness_avg"]
     writer.writerow(header)
 
-    for t in range(T):
+    iterator = trange(T)
+    for t in iterator:
 
         # ---- shuffle ----
         perm = np.random.permutation(N)
@@ -167,31 +171,33 @@ def mfeaii_fullsesil(functions, config, callback=None):
 
             p1, p2 = population[i], population[j]
             sf1, sf2 = skill_factor[i], skill_factor[j]
-
+            
+            # crossover
             if sf1 == sf2:
-                c1, c2 = sbx_crossover(p1, p2, config['sbxdi'])
-                c1 = differ_mutation(c1, population, skill_factor, sf1, N, factorial_cost)
-                c2 = differ_mutation(c2, population, skill_factor, sf2, N, factorial_cost)
-                sf_c1 = sf_c2 = sf1
-
-            elif np.random.rand() < rmp_matrix[sf1, sf2]:
-                c1, c2 = sbx_crossover(p1, p2, config['sbxdi'])
-                c1 = differ_mutation(c1, population, skill_factor, sf1, N, factorial_cost)
-                c2 = differ_mutation(c2, population, skill_factor, sf2, N, factorial_cost)
-                sf_c1 = sf1 if np.random.rand() < 0.5 else sf2
-                sf_c2 = sf1 if np.random.rand() < 0.5 else sf2
-
+              c1, c2 = sbx_crossover(p1, p2, sbxdi)
+              c1 = mutate(c1, pmdi)
+              c2 = mutate(c2, pmdi)
+              c1, c2 = variable_swap(c1, c2, pswap)
+              skill_factor[N + 2 * idx] = sf1
+              skill_factor[N + 2 * idx + 1] = sf1
+            elif sf1 != sf2 and np.random.rand() < rmp_matrix[sf1, sf2]:
+              c1, c2 = sbx_crossover(p1, p2, sbxdi)
+              c1 = mutate(c1, pmdi)
+              c2 = mutate(c2, pmdi)
+              # c1, c2 = variable_swap(c1, c2, pswap)
+              skill_factor[N + 2 * idx] = sf1 if np.random.rand() < 0.5 else sf2
+              skill_factor[N + 2 * idx + 1] = sf1 if np.random.rand() < 0.5 else sf2
             else:
-                p2 = find_relative(population, skill_factor, sf1, N)
-                c1, c2 = sbx_crossover(p1, p2, config['sbxdi'])
-                c1 = mutate(c1, config['pmdi'])
-                c2 = mutate(c2, config['pmdi'])
-                sf_c1 = sf_c2 = sf1
+              p2  = find_relative(population, skill_factor, sf1, N)
+              c1, c2 = sbx_crossover(p1, p2, sbxdi)
+              c1 = mutate(c1, pmdi)
+              c2 = mutate(c2, pmdi)
+              c1, c2 = variable_swap(c1, c2, pswap)
+              skill_factor[N + 2 * idx] = sf1
+              skill_factor[N + 2 * idx + 1] = sf1
 
             population[N + 2 * idx] = c1
             population[N + 2 * idx + 1] = c2
-            skill_factor[N + 2 * idx] = sf_c1
-            skill_factor[N + 2 * idx + 1] = sf_c2
 
         # ---- evaluation ----
         for i in range(N, 2 * N):
