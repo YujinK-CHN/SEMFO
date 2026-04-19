@@ -8,8 +8,61 @@ from tqdm import trange
 
 
 # =========================================================
-# Helper functions (NEW)
+# Helper functions
 # =========================================================
+def differ_mutation(x_i, population, skill_factor, sf_i, N,
+                   F_cr=0.8, F_xc=0.2):
+    """
+    Differentiable-style DE mutation:
+    
+    v_i = x_i 
+          + F_cr * (x_b - x_i)
+          + F_xc * (x_r2 - x_r3)
+
+    - x_b: best individual in same task
+    - x_r2, x_r3: random individuals (same task preferred)
+    """
+
+    D = len(x_i)
+
+    # -------------------------
+    # find same-task indices
+    # -------------------------
+    same_task_idx = np.where(skill_factor[:N] == sf_i)[0]
+
+    # fallback if too small
+    if len(same_task_idx) < 3:
+        same_task_idx = np.arange(N)
+
+    # -------------------------
+    # BEST individual (x_b)
+    # -------------------------
+    x_b = population[same_task_idx[0]]  # population already sorted
+
+    # -------------------------
+    # random distinct indices
+    # -------------------------
+    r = np.random.choice(same_task_idx, 3, replace=False)
+    x_r1 = population[r[0]]
+    x_r2 = population[r[1]]
+    x_r3 = population[r[2]]
+
+    # -------------------------
+    # DIFFERENTIABLE mutation
+    # -------------------------
+    v = (
+        x_i
+        + F_cr * (x_b - x_i)
+        + F_xc * (x_r2 - x_r3)
+    )
+
+    # -------------------------
+    # keep bounds [0,1]
+    # -------------------------
+    v = np.clip(v, 0.0, 1.0)
+
+    return v
+
 
 def rank_fitness(factorial_cost):
     """
@@ -36,11 +89,8 @@ def mating_score(i, j, skill_factor, fitness, rmp_matrix):
     return fit_term * rmp_term
 
 
-# =========================================================
-# MAIN ALGORITHM (MODIFIED MFEA-II)
-# =========================================================
 
-def mfeaiv(functions, config, callback=None):
+def mfeav(functions, config, callback=None):
 
     # -------------------------
     # unpacking hyper-parameters
@@ -82,7 +132,7 @@ def mfeaiv(functions, config, callback=None):
 
     while True:
         rand_code = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
-        filename = f"outputs/results/NIMS_CILS/mfeaiv/mfeaiv_{rand_code}.csv"
+        filename = f"outputs/results/NIMS_CILS/mfeaii-psesil-diff/mfeav_{rand_code}.csv"
         if not os.path.exists(filename):
             break
 
@@ -157,7 +207,6 @@ def mfeaiv(functions, config, callback=None):
         # generate offspring
         # -------------------------
         for idx, (i, j) in enumerate(pairs):
-
           
             p1, p2 = population[i], population[j]
             sf1, sf2 = skill_factor[i], skill_factor[j]
@@ -178,18 +227,16 @@ def mfeaiv(functions, config, callback=None):
               skill_factor[N + 2 * idx] = sf1 if np.random.rand() < 0.5 else sf2
               skill_factor[N + 2 * idx + 1] = sf1 if np.random.rand() < 0.5 else sf2
             else:
-              p2  = find_relative(population, skill_factor, sf1, N)
+              p2 = find_relative(population, skill_factor, sf1, N)
               c1, c2 = sbx_crossover(p1, p2, sbxdi)
-              c1 = mutate(c1, pmdi)
-              c2 = mutate(c2, pmdi)
+              c1 = differ_mutation(c1, population, skill_factor, sf1, N)
+              c2 = differ_mutation(c2, population, skill_factor, sf2, N)
               c1, c2 = variable_swap(c1, c2, pswap)
               skill_factor[N + 2 * idx] = sf1
               skill_factor[N + 2 * idx + 1] = sf1
 
             population[N + 2 * idx] = c1
-            population[N + 2 * idx + 1] = c2
-
-                
+            population[N + 2 * idx + 1] = c2          
 
         # -------------------------
         # evaluation
@@ -216,7 +263,7 @@ def mfeaiv(functions, config, callback=None):
         # -------------------------
         # logging
         # -------------------------
-        message = {'algorithm': 'mfeaiv', 'rmp':round(rmp_matrix[0, 1], 1)}
+        message = {'algorithm': 'mfeav', 'rmp':round(rmp_matrix[0, 1], 1)}
         results = get_optimization_results(t, population, factorial_cost, scalar_fitness, skill_factor, message)
         if callback:
           callback(results)
