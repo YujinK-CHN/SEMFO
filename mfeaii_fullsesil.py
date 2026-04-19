@@ -4,303 +4,248 @@ import os
 import random
 import string
 import numpy as np
-
-# -------------------------------------------------
-# 1. Score matrix (vectorized + stronger selection)
-# -------------------------------------------------
-def compute_score_matrix(skill_factor, fitness, rmp):
-    fit = np.asarray(fitness)
-
-    # normalize fitness (higher is better)
-    fit_norm = (fit.max() - fit) / (fit.max() - fit.min() + 1e-12)
-
-    # pairwise fitness (bias toward stronger parent)
-    f_i = fit_norm[:, None]
-    f_j = fit_norm[None, :]
-    F = 0.7 * np.maximum(f_i, f_j) + 0.3 * np.minimum(f_i, f_j)
-
-    sf = np.asarray(skill_factor)
-
-    # similarity matrix
-    sim = (sf[:, None] == sf[None, :]).astype(float)
-
-    # cross-task similarity via rmp
-    cross_sim = rmp[sf[:, None], sf[None, :]]
-    sim[sim == 0] = cross_sim[sim == 0]
-
-    S = sim * F
-
-    # sharpen selection pressure
-    S = S ** 5
-
-    np.fill_diagonal(S, 0.0)
-    return S
+from tqdm import trange
 
 
-# -------------------------------------------------
-# 2. Pair selection (faster + less strict + fewer failures)
-# -------------------------------------------------
-def select_pairs(S, max_attempts=5):
-    n = S.shape[0]
+import numpy as np
+import random
 
-    P = S / S.sum(axis=1)
+# =========================================================
+# Improved helper functions
+# =========================================================
 
-    selected_mask = np.zeros(n, dtype=bool)
-    pairs = []
-
-    for _ in range(max_attempts):
-        for i in range(n):
-            if selected_mask[i]:
-                continue
-
-            probs = P[i]
-            #print(np.max(probs))
-            masked = probs * (~selected_mask)
-            masked[i] = 0
-
-            s = masked.sum()
-            if s == 0:
-                # fallback: random pairing
-                candidates = np.where(~selected_mask)[0]
-                candidates = candidates[candidates != i]
-                if len(candidates) > 0:
-                    j = np.random.choice(candidates)
-                    pairs.append((i, j))
-                    selected_mask[i] = True
-                    selected_mask[j] = True
-                continue
-
-            masked = masked / s
-            j = np.random.choice(n, p=masked)
-
-            # softer bidirectional check
-            probs_j = P[j]
-            masked_j = probs_j * (~selected_mask)
-            masked_j[j] = 0
-
-            s_j = masked_j.sum()
-            accept = False
-
-            if s_j > 0:
-                masked_j /= s_j
-                j_choice = np.random.choice(n, p=masked_j)
-
-                # relaxed condition (KEY improvement)
-                if j_choice == i or np.random.rand() < 0.5:
-                    accept = True
-            else:
-                accept = True
-
-            if accept:
-                pairs.append((i, j))
-                selected_mask[i] = True
-                selected_mask[j] = True
-
-    selected = set(np.where(selected_mask)[0])
-    return pairs, selected
-
-# -------------------------------------------------
-# 3. Differentiable mutation
-# -------------------------------------------------
-def differ_mutate(x_i, population, skill_factor, sf_i, N,
+def differ_mutation(x_i, population, skill_factor, sf_i, N,
+                   factorial_cost,
                    F_cr=0.8, F_xc=0.2):
-    """
-    Differentiable-style DE mutation:
-    
-    v_i = x_i 
-          + F_cr * (x_b - x_i)
-          + F_xc * (x_r2 - x_r3)
 
-    - x_b: best individual in same task
-    - x_r2, x_r3: random individuals (same task preferred)
-    """
-
-    D = len(x_i)
-
-    # -------------------------
-    # find same-task indices
-    # -------------------------
     same_task_idx = np.where(skill_factor[:N] == sf_i)[0]
-
-    # fallback if too small
     if len(same_task_idx) < 3:
         same_task_idx = np.arange(N)
 
-    # -------------------------
-    # BEST individual (x_b)
-    # -------------------------
-    x_b = population[same_task_idx[0]]  # population already sorted
+    # ---- FIX: correct best individual ----
+    best_idx = same_task_idx[np.argmin(factorial_cost[same_task_idx, sf_i])]
+    x_b = population[best_idx]
 
-    # -------------------------
-    # random distinct indices
-    # -------------------------
     r = np.random.choice(same_task_idx, 3, replace=False)
-    x_r1 = population[r[0]]
     x_r2 = population[r[1]]
     x_r3 = population[r[2]]
 
-    # -------------------------
-    # DIFFERENTIABLE mutation
-    # -------------------------
     v = (
         x_i
         + F_cr * (x_b - x_i)
         + F_xc * (x_r2 - x_r3)
     )
 
-    # -------------------------
-    # keep bounds [0,1]
-    # -------------------------
-    v = np.clip(v, 0.0, 1.0)
-
-    return v
-
-# -------------------------------------------------
-# 4. Reproduction (same logic, minor speedups)
-# -------------------------------------------------
-def reproduce(population, skill_factor, pairs, selected, N, sbxdi, pmdi):
-
-    new_pop = []
-    new_sf  = []
-
-    append_pop = new_pop.append
-    append_sf  = new_sf.append
-    rand = np.random.rand
-
-    # crossover for pairs
-    for i, j in pairs:
-        p1, p2 = population[i], population[j]
-        sf1, sf2 = skill_factor[i], skill_factor[j]
-
-        c1, c2 = sbx_crossover(p1, p2, sbxdi)
-        c1 = mutate(c1, pmdi)
-        c2 = mutate(c2, pmdi)
-
-        append_pop(c1)
-        append_pop(c2)
-
-        append_sf(sf1 if rand() < 0.5 else sf2)
-        append_sf(sf1 if rand() < 0.5 else sf2)
-
-    # mutation for loners
-    for i in range(N):
-        if i not in selected:
-            p = population[i]
-            c = differ_mutate(p.copy(), pmdi)
-            append_pop(c)
-            append_sf(skill_factor[i])
-
-    # ensure population size = N
-    while len(new_pop) < N:
-        i = np.random.randint(0, N)
-        p = population[i]
-        c = differ_mutate(p.copy(), pmdi)
-        append_pop(c)
-        append_sf(skill_factor[i])
-
-    return np.asarray(new_pop[:N]), np.asarray(new_sf[:N])
+    return np.clip(v, 0.0, 1.0)
 
 
+def rank_fitness(factorial_cost):
+    ranks = np.argsort(np.argsort(factorial_cost, axis=0), axis=0)
+    norm = 1.0 - ranks / (len(factorial_cost) - 1 + 1e-12)
+    return np.mean(norm, axis=1)
 
+
+def mating_score(i, j, skill_factor, fitness, rmp_matrix, alpha=0.5):
+    sf_i, sf_j = skill_factor[i], skill_factor[j]
+
+    fit_term = (fitness[i] + fitness[j]) / 2.0
+    rmp_term = (rmp_matrix[sf_i, sf_j] + rmp_matrix[sf_j, sf_i]) / 2.0
+
+    # ---- FIX: weighted sum instead of product ----
+    return fit_term + alpha * rmp_term
+
+
+def bidirectional_score(i, j, skill_factor, fitness, rmp_matrix):
+    s_ij = mating_score(i, j, skill_factor, fitness, rmp_matrix)
+    s_ji = mating_score(j, i, skill_factor, fitness, rmp_matrix)
+
+    # ---- SESiL-style mutual acceptance ----
+    return min(s_ij, s_ji)
+
+
+# =========================================================
+# MAIN ALGORITHM (MODIFIED)
+# =========================================================
 
 def mfeaii_fullsesil(functions, config, callback=None):
-  # unpacking hyper-parameters
-  K = len(functions)
-  N = config['pop_size'] * K
-  D = config['dimension']
-  T = config['num_iter']
-  sbxdi = config['sbxdi']
-  pmdi  = config['pmdi']
-  pswap = config['pswap']
-  rmp_matrix = np.zeros([K, K])
 
-  # initialize
-  population = np.random.rand(2 * N, D)
-  skill_factor = np.array([i % K for i in range(2 * N)])
-  factorial_cost = np.full([2 * N, K], np.inf)
-  scalar_fitness = np.empty([2 * N])
+    K = len(functions)
+    N = config['pop_size'] * K
+    D = config['dimension']
+    T = config['num_iter']
 
-  # evaluate
-  for i in range(2 * N):
-    sf = skill_factor[i]
-    factorial_cost[i, sf] = functions[sf](population[i])
-  scalar_fitness = calculate_scalar_fitness(factorial_cost)
+    p_sesil = config.get('p_sesil', 0.5)
+    tau = config.get('temperature', 0.7)
 
-  # sort 
-  sort_index = np.argsort(scalar_fitness)[::-1]
-  population = population[sort_index]
-  skill_factor = skill_factor[sort_index]
-  factorial_cost = factorial_cost[sort_index]
-  ''''''
-  ###################################################
-  # ensure folder exists 
-  os.makedirs("outputs", exist_ok=True)
-  # generate unique filename
-  while True:
-      rand_code = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
-      filename = f"outputs/results/NIMS_CILS/mfeaii-fullsesil/mfeaiii_{rand_code}.csv"
-      
-      if not os.path.exists(filename):
-          break  # found unused name
-      
-  # logger
-  log_file = open(filename, "w", newline="")
-  writer = csv.writer(log_file)
+    population = np.random.rand(2 * N, D)
+    skill_factor = np.array([i % K for i in range(2 * N)])
+    factorial_cost = np.full([2 * N, K], np.inf)
 
-  header = ["generation"] + [f"fitness_task_{i}" for i in range(K)] + ["fitness_avg"]
-  writer.writerow(header)
-  ###################################################
-  
-  # evolve
-  iterator = trange(T)
-  for t in iterator:
-    # permute current population
-    permutation_index = np.random.permutation(N)
-    population[:N] = population[:N][permutation_index]
-    skill_factor[:N] = skill_factor[:N][permutation_index]
-    factorial_cost[:N] = factorial_cost[:N][permutation_index]
-    factorial_cost[N:] = np.inf
+    # ---- init evaluation ----
+    for i in range(2 * N):
+        sf = skill_factor[i]
+        factorial_cost[i, sf] = functions[sf](population[i])
 
-    # learn rmp
-    subpops    = get_subpops(population, skill_factor, N)
-    rmp_matrix = learn_rmp(subpops, D)
-    
-    score_matrix = compute_score_matrix(skill_factor, scalar_fitness, rmp_matrix)
-    pairs, selected = select_pairs(score_matrix, max_attempts=100)
-    population, sf = reproduce(population, skill_factor, pairs, selected, len(population), sbxdi, pmdi)
-
-    # evaluate
-    for i in range(N, 2 * N):
-      sf = skill_factor[i]
-      factorial_cost[i, sf] = functions[sf](population[i])
     scalar_fitness = calculate_scalar_fitness(factorial_cost)
 
-    # sort
     sort_index = np.argsort(scalar_fitness)[::-1]
     population = population[sort_index]
     skill_factor = skill_factor[sort_index]
     factorial_cost = factorial_cost[sort_index]
 
-    best_fitness = np.min(factorial_cost, axis=0)
-    c1 = population[np.where(skill_factor == 0)][0]
-    c2 = population[np.where(skill_factor == 1)][0]
-    scalar_fitness = scalar_fitness[sort_index]
+    # -------------------------
+    # logging setup
+    # -------------------------
+    os.makedirs("outputs/results/", exist_ok=True)
 
-    # optimization info
-    message = {'algorithm': 'mfea-s', 'rmp':round(rmp_matrix[0, 1], 1)}
-    results = get_optimization_results(t, population, factorial_cost, scalar_fitness, skill_factor, message)
-    if callback:
-      callback(results)
-    ''''''
-    ########################################################
-    fitness_values = [res.fun for res in results]
-    avg_fitness = sum(fitness_values) / len(fitness_values)
-    writer.writerow([t] + fitness_values + [avg_fitness])
-    ########################################################
-    
-    desc = 'gen:{} fitness:{} message:{}'.format(t, ' '.join('{:0.6f}'.format(res.fun) for res in results), message)
-    iterator.set_description(desc)
+    while True:
+        rand_code = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
+        filename = f"outputs/results/NIMS_CILS/mfeaii-psesil/mfeaiv_{rand_code}.csv"
+        if not os.path.exists(filename):
+            break
+
+    log_file = open(filename, "w", newline="")
+    writer = csv.writer(log_file)
+
+    header = ["generation"] + [f"fitness_task_{i}" for i in range(K)] + ["fitness_avg"]
+    writer.writerow(header)
+
+    for t in range(T):
+
+        # ---- shuffle ----
+        perm = np.random.permutation(N)
+        population[:N] = population[:N][perm]
+        skill_factor[:N] = skill_factor[:N][perm]
+        factorial_cost[:N] = factorial_cost[:N][perm]
+        factorial_cost[N:] = np.inf
+
+        # ---- learn RMP ----
+        subpops = get_subpops(population, skill_factor, N)
+        rmp_matrix = learn_rmp(subpops, D)
+
+        fitness = rank_fitness(factorial_cost[:N])
+
+        used = np.zeros(N, dtype=bool)
+        pairs = []
+
+        for _ in range(N // 2):
+
+            candidates = np.where(~used)[0]
+            if len(candidates) == 0:
+                break
+
+            # ---- choose mode ----
+            if np.random.rand() > p_sesil:
+                i, j = np.random.choice(candidates, 2, replace=False)
+                used[i] = used[j] = True
+                pairs.append((i, j))
+                continue
+
+            # ---- SESiL pairing ----
+            probs1 = fitness[candidates]
+            probs1 /= probs1.sum() + 1e-12
+            i = np.random.choice(candidates, p=probs1)
+            used[i] = True
+
+            scores = np.full(N, -np.inf)
+
+            for j in range(N):
+                if not used[j]:
+                    scores[j] = bidirectional_score(i, j, skill_factor, fitness, rmp_matrix)
+
+            # ---- temperature softmax ----
+            scores = np.exp((scores - np.max(scores)) / tau)
+            probs2 = scores / (scores.sum() + 1e-12)
+
+            j = np.random.choice(N, p=probs2)
+            used[j] = True
+
+            pairs.append((i, j))
+
+        # ---- offspring ----
+        for idx, (i, j) in enumerate(pairs):
+
+            p1, p2 = population[i], population[j]
+            sf1, sf2 = skill_factor[i], skill_factor[j]
+
+            if sf1 == sf2:
+                c1, c2 = sbx_crossover(p1, p2, config['sbxdi'])
+                c1 = differ_mutation(c1, population, skill_factor, sf1, N, factorial_cost)
+                c2 = differ_mutation(c2, population, skill_factor, sf2, N, factorial_cost)
+                sf_c1 = sf_c2 = sf1
+
+            elif np.random.rand() < rmp_matrix[sf1, sf2]:
+                c1, c2 = sbx_crossover(p1, p2, config['sbxdi'])
+                c1 = differ_mutation(c1, population, skill_factor, sf1, N, factorial_cost)
+                c2 = differ_mutation(c2, population, skill_factor, sf2, N, factorial_cost)
+                sf_c1 = sf1 if np.random.rand() < 0.5 else sf2
+                sf_c2 = sf1 if np.random.rand() < 0.5 else sf2
+
+            else:
+                p2 = find_relative(population, skill_factor, sf1, N)
+                c1, c2 = sbx_crossover(p1, p2, config['sbxdi'])
+                c1 = mutate(c1, config['pmdi'])
+                c2 = mutate(c2, config['pmdi'])
+                sf_c1 = sf_c2 = sf1
+
+            population[N + 2 * idx] = c1
+            population[N + 2 * idx + 1] = c2
+            skill_factor[N + 2 * idx] = sf_c1
+            skill_factor[N + 2 * idx + 1] = sf_c2
+
+        # ---- evaluation ----
+        for i in range(N, 2 * N):
+            sf = skill_factor[i]
+            factorial_cost[i, sf] = functions[sf](population[i])
+
+        scalar_fitness = calculate_scalar_fitness(factorial_cost)
+
+        # ---- selection ----
+        sort_index = np.argsort(scalar_fitness)[::-1]
+        population = population[sort_index]
+        skill_factor = skill_factor[sort_index]
+        factorial_cost = factorial_cost[sort_index]
+
+        best_fitness = np.min(factorial_cost, axis=0)
+        c1 = population[np.where(skill_factor == 0)][0]
+        c2 = population[np.where(skill_factor == 1)][0]
+        scalar_fitness = scalar_fitness[sort_index]
+
+        # -------------------------
+        # logging
+        # -------------------------
+        message = {'algorithm': 'mfeaiv', 'rmp':round(rmp_matrix[0, 1], 1)}
+        results = get_optimization_results(t, population, factorial_cost, scalar_fitness, skill_factor, message)
+        if callback:
+          callback(results)
+
+        fitness_values = [res.fun for res in results]
+        avg_fitness = sum(fitness_values) / len(fitness_values)
+        writer.writerow([t] + fitness_values + [avg_fitness])
+
+        desc = 'gen:{} fitness:{} rmp:{:.3f}'.format(
+            t,
+            ' '.join('{:0.6f}'.format(res.fun) for res in results),
+            rmp_matrix[0, 1]
+        )
+        iterator.set_description(desc)
+
+
 
 '''
-over-exploiting early structure and killing diversity too fast.
+MFEA-II works well because of:
+
+Implicit genetic transfer
+Controlled randomness (RMP)
+
+But SESiL version:
+
+biases mating too early
+over-exploits current best individuals
+may lock into suboptimal cross-task mappings
+
+So:
+
+- some tasks benefit (when transfer is helpful)
+- others suffer (when transfer is misleading)
 '''
