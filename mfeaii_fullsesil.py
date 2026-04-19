@@ -203,7 +203,7 @@ def reproduce(population, skill_factor, pairs, selected, N, sbxdi, pmdi):
 
 
 
-def mfeaiii(functions, config, callback=None):
+def mfeaii_fullsesil(functions, config, callback=None):
   # unpacking hyper-parameters
   K = len(functions)
   N = config['pop_size'] * K
@@ -238,7 +238,7 @@ def mfeaiii(functions, config, callback=None):
   # generate unique filename
   while True:
       rand_code = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
-      filename = f"outputs/CIMS/mfeaiii/mfeaiii_{rand_code}.csv"
+      filename = f"outputs/results/NIMS_CILS/mfeaii-fullsesil/mfeaiii_{rand_code}.csv"
       
       if not os.path.exists(filename):
           break  # found unused name
