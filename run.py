@@ -2,8 +2,9 @@ from mtsoo import *
 from cea import cea
 from mfea import mfea
 from mfeaii import mfeaii
-from mfeaii_fullsesil import mfeaii_fullsesil
+from mfeaii_psesil2 import mfeaii_psesil2
 from mfeaii_psesil import mfeaii_psesil
+from mfeaii_fsesil import mfeaii_fsesil
 from mfeaii_psesil_diff import mfeaii_psesil_diff
 from scipy.io import savemat
 
@@ -28,8 +29,10 @@ def main():
     print('[+] MFEAII - %d/%d' % (exp_id, config['repeat']))
     mfeaii(functions, config, callback)
     '''
-    print('[+] MFEAII-SESiL - %d/%d' % (exp_id, config['repeat']))
-    mfeaii_fullsesil(functions, config, callback)
+    print('[+] MFEAII-FSESiL - %d/%d' % (exp_id, config['repeat']))
+    mfeaii_fsesil(functions, config, callback)
+    print('[+] MFEAII-PSESiL - %d/%d' % (exp_id, config['repeat']))
+    mfeaii_psesil2(functions, config, callback)
     '''
     print('[+] MFEA-PSESiL - %d/%d' % (exp_id, config['repeat']))
     mfeaii_psesil(functions, config, callback)

@@ -67,7 +67,7 @@ def bidirectional_score(i, j, skill_factor, fitness, rmp_matrix):
 # MAIN ALGORITHM
 # =========================================================
 
-def mfeaii_fullsesil(functions, config, callback=None):
+def mfeaii_psesil2(functions, config, callback=None):
 
     # -------------------------
     # unpacking hyper-parameters
@@ -85,7 +85,7 @@ def mfeaii_fullsesil(functions, config, callback=None):
     factorial_cost = np.full([2 * N, K], np.inf)
 
     p_sesil = config.get('p_sesil', 1.0)
-    tau = config.get('temperature', 0.7)
+    ctau = config.get('temperature', 0.7)
 
     # ---- init evaluation ----
     for i in range(2 * N):
@@ -106,7 +106,7 @@ def mfeaii_fullsesil(functions, config, callback=None):
 
     while True:
         rand_code = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
-        filename = f"outputs/results/NIMS_CILS/mfeaii-fullsesil/mfeaiii_{rand_code}.csv"
+        filename = f"outputs/results/NIMS_CILS/mfeaii_psesil2/mfeaiii_{rand_code}.csv"
         if not os.path.exists(filename):
             break
 
@@ -161,6 +161,7 @@ def mfeaii_fullsesil(functions, config, callback=None):
                     scores[j] = bidirectional_score(i, j, skill_factor, fitness, rmp_matrix)
 
             # ---- temperature softmax ----
+            tau = 1.0 - ctau * (t / T)
             scores = np.exp((scores - np.max(scores)) / tau)
             probs2 = scores / (scores.sum() + 1e-12)
 
