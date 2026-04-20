@@ -28,9 +28,10 @@ def main():
 
     print('[+] MFEAII - %d/%d' % (exp_id, config['repeat']))
     mfeaii(functions, config, callback)
-    '''
+    
     print('[+] MFEAII-FSESiL - %d/%d' % (exp_id, config['repeat']))
     mfeaii_fsesil(functions, config, callback)
+    '''
     print('[+] MFEAII-PSESiL - %d/%d' % (exp_id, config['repeat']))
     mfeaii_psesil2(functions, config, callback)
     '''
