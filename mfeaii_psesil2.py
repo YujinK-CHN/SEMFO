@@ -60,6 +60,7 @@ def bidirectional_score(i, j, skill_factor, fitness, rmp_matrix):
     s_ji = mating_score(j, i, skill_factor, fitness, rmp_matrix)
 
     # ---- SESiL-style mutual acceptance ----
+    # pair is only as strong as the weaker preference
     return min(s_ij, s_ji)
 
 
