@@ -48,12 +48,11 @@ def rank_fitness(factorial_cost):
 def mating_score(i, j, skill_factor, fitness, rmp_matrix, alpha=0.5):
     sf_i, sf_j = skill_factor[i], skill_factor[j]
 
-    fit_norm = (fitness[i] + fitness[j]) / 2.0
-    rmp = rmp_matrix[sf_i, sf_j]
+    fit_term = (fitness[i] + fitness[j]) / 2.0
+    rmp_term = (rmp_matrix[sf_i, sf_j] + rmp_matrix[sf_j, sf_i]) / 2.0
 
-    same_task_bonus = 1.0 if sf_i == sf_j else 0.0
-
-    return 0.5 * fit_norm + 0.3 * rmp + 0.2 * same_task_bonus
+    # ---- FIX: weighted sum instead of product ----
+    return fit_term + alpha * rmp_term
 
 
 def bidirectional_score(i, j, skill_factor, fitness, rmp_matrix):
@@ -226,7 +225,8 @@ def mfeaii_fsesil(functions, config, callback=None):
             p = population[i]
             sf = skill_factor[i]
 
-            c = differ_mutation(p, population, skill_factor, sf, N, factorial_cost)
+            #c = differ_mutation(p, population, skill_factor, sf, N, factorial_cost)
+            c = mutate(c, pmdi)
 
             if offspring_idx < N:
                 population[N + offspring_idx] = c
