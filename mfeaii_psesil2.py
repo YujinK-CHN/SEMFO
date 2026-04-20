@@ -87,6 +87,7 @@ def mfeaii_psesil2(functions, config, callback=None):
 
     p_sesil = config.get('p_sesil', 1.0)
     ctau = config.get('temperature', 0.7)
+    tau = config.get('temperature', 0.7)
 
     # ---- init evaluation ----
     for i in range(2 * N):
@@ -162,7 +163,7 @@ def mfeaii_psesil2(functions, config, callback=None):
                     scores[j] = bidirectional_score(i, j, skill_factor, fitness, rmp_matrix)
 
             # ---- temperature softmax ----
-            tau = 1.0 - ctau * (t / T)
+            #tau = 1.0 - ctau * (t / T)
             scores = np.exp((scores - np.max(scores)) / tau)
             probs2 = scores / (scores.sum() + 1e-12)
 

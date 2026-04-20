@@ -48,11 +48,12 @@ def rank_fitness(factorial_cost):
 def mating_score(i, j, skill_factor, fitness, rmp_matrix, alpha=0.5):
     sf_i, sf_j = skill_factor[i], skill_factor[j]
 
-    fit_term = (fitness[i] + fitness[j]) / 2.0
-    rmp_term = (rmp_matrix[sf_i, sf_j] + rmp_matrix[sf_j, sf_i]) / 2.0
+    fit_norm = (fitness[i] + fitness[j]) / 2.0
+    rmp = rmp_matrix[sf_i, sf_j]
 
-    # ---- FIX: weighted sum instead of product ----
-    return fit_term + alpha * rmp_term
+    same_task_bonus = 1.0 if sf_i == sf_j else 0.0
+
+    return 0.5 * fit_norm + 0.3 * rmp + 0.2 * same_task_bonus
 
 
 def bidirectional_score(i, j, skill_factor, fitness, rmp_matrix):
@@ -83,8 +84,6 @@ def mfeaii_fsesil(functions, config, callback=None):
     population = np.random.rand(2 * N, D)
     skill_factor = np.array([i % K for i in range(2 * N)])
     factorial_cost = np.full([2 * N, K], np.inf)
-
-    p_sesil = config.get('p_sesil', 1.0)
     ctau = config.get('temperature', 0.7)
 
     # ---- init evaluation ----
@@ -139,12 +138,13 @@ def mfeaii_fsesil(functions, config, callback=None):
         loners = []
         proposals = -np.ones(N, dtype=int)
 
-        tau = 1.0 - ctau * (t / T)
+        tau = max(0.5, 1.0 - ctau * (t / T))
 
         # ---- Step 1: everyone proposes ----
         for i in range(N):
 
             # keep random pairing option
+            p_sesil = 0.3 + 0.7 * (t / T)
             if np.random.rand() > p_sesil:
                 candidates = [j for j in range(N) if j != i]
                 proposals[i] = np.random.choice(candidates)
@@ -191,6 +191,7 @@ def mfeaii_fsesil(functions, config, callback=None):
                 c1, c2 = sbx_crossover(p1, p2, sbxdi)
                 c1 = mutate(c1, pmdi)
                 c2 = mutate(c2, pmdi)
+                c1, c2 = variable_swap(c1, c2, pswap)
                 sf_c1, sf_c2 = sf1, sf1
 
             elif np.random.rand() < rmp_matrix[sf1, sf2]:
@@ -205,13 +206,14 @@ def mfeaii_fsesil(functions, config, callback=None):
                 c1, c2 = sbx_crossover(p1, p2, sbxdi)
                 c1 = mutate(c1, pmdi)
                 c2 = mutate(c2, pmdi)
+                c1, c2 = variable_swap(c1, c2, pswap)
                 sf_c1, sf_c2 = sf1, sf1
 
             if offspring_idx < N:
                 population[N + offspring_idx] = c1
                 skill_factor[N + offspring_idx] = sf_c1
                 offspring_idx += 1
-                
+
             if offspring_idx < N:
                 population[N + offspring_idx] = c2
                 skill_factor[N + offspring_idx] = sf_c2
@@ -224,7 +226,7 @@ def mfeaii_fsesil(functions, config, callback=None):
             p = population[i]
             sf = skill_factor[i]
 
-            c = mutate(p, pmdi)
+            c = differ_mutation(p, population, skill_factor, sf, N, factorial_cost)
 
             if offspring_idx < N:
                 population[N + offspring_idx] = c
