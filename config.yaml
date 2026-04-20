@@ -6,4 +6,5 @@ pmdi: 15
 pswap: 0.5
 dimension: 50
 rmp: 0.3
-ctau: 0.7
+tau: 0.7
+psesil: 0.5

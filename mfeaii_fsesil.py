@@ -83,7 +83,8 @@ def mfeaii_fsesil(functions, config, callback=None):
     population = np.random.rand(2 * N, D)
     skill_factor = np.array([i % K for i in range(2 * N)])
     factorial_cost = np.full([2 * N, K], np.inf)
-    ctau = config.get('temperature', 0.7)
+    p_sesil = config.get('p_sesil', 0.5)
+    tau = config.get('temperature', 0.7)
 
     # ---- init evaluation ----
     for i in range(2 * N):
@@ -137,13 +138,12 @@ def mfeaii_fsesil(functions, config, callback=None):
         loners = []
         proposals = -np.ones(N, dtype=int)
 
-        tau = max(0.5, 1.0 - ctau * (t / T))
+        #tau = max(0.5, 1.0 - ctau * (t / T))
 
         # ---- Step 1: everyone proposes ----
         for i in range(N):
 
             # keep random pairing option
-            p_sesil = 0.3 + 0.7 * (t / T)
             if np.random.rand() > p_sesil:
                 candidates = [j for j in range(N) if j != i]
                 proposals[i] = np.random.choice(candidates)
@@ -226,7 +226,7 @@ def mfeaii_fsesil(functions, config, callback=None):
             sf = skill_factor[i]
 
             #c = differ_mutation(p, population, skill_factor, sf, N, factorial_cost)
-            c = mutate(c, pmdi)
+            c = mutate(p, pmdi)
 
             if offspring_idx < N:
                 population[N + offspring_idx] = c
