@@ -106,4 +106,24 @@ mfeav-ns - no swap
 
 ----------------------------------------------- 2026-04-18
 
+mfeaii_psesil is the variant that perform SESiL mating (bidirectional acceptence) 
+but everyone pairs, no loners. mfeaii_psesil2 is a upgraded version but still follow
+the same idea.
 
+----------------------------------------------- 2026-04-19
+
+I modified mfeaii_fsesil stands for full SESiL, bidirectional acceptence of mating,
+loners surve longer. Pairs do MFEA crossover, loners do differentiable mutation but 
+the results show that DF mutation make it worst. The overall performacne is not comparable
+with mfeaii_psesil variants.
+
+----------------------------------------------- 2026-04-20
+
+Instead of two tasks per problem set. I ran the algorithms with NIMS+CILS 2 problem sets 
+(i.e., 4 tasks), the results show nothing special.
+
+
+----------------------------------------------- 2026-04-21
+
+I try to jump out of the experimental pipline of the MFEAII paper. See what happen if we
+only has small population and many tasks.

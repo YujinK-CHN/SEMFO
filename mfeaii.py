@@ -33,8 +33,6 @@ def mfeaii(functions, config, callback=None):
   skill_factor = skill_factor[sort_index]
   factorial_cost = factorial_cost[sort_index]
 
-  print(skill_factor)
-
   ###################################################
   # ensure folder exists 
   os.makedirs("outputs", exist_ok=True)
