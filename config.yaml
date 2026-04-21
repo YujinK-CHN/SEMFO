@@ -1,4 +1,4 @@
-repeat: 10
+repeat: 15
 pop_size: 10
 num_iter: 5000
 sbxdi: 15
