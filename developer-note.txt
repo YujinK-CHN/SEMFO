@@ -33,4 +33,8 @@ while loop through generations:
     use evaluation_factor, pick the best fitness for "results"
 
 ====================================================================
-After two agents mate, we produce two offspring to replace them. If the offspring's performance worse than before, we cannot retrive.
+Top 50%? After two agents mate, we produce two offspring to replace them. 
+If the offspring's performance worse than before, we cannot retrive.
+
+Evaluation? Still consider the skill_factor? In MFEA, each agent is a specialist on one task. 
+In pure sesil, would be a generalist. Evaluate an agent on 4 tasks vs single task performance in MFEA.

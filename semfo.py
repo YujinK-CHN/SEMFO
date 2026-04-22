@@ -47,7 +47,34 @@ def calculate_scalar_fitness_and_skill(factorial_cost, method="mean", p=1.0, alp
     scalar_fitness = 1.0 / agg_rank
 
     return scalar_fitness, skill_factor
-    
+
+def get_optimization_results(t, population, factorial_cost, scalar_fitness, skill_factor, message):
+    K = factorial_cost.shape[1]
+    N = len(population) // 2
+    results = []
+
+    for k in range(K):
+        result = OptimizeResult()
+
+        idx = np.where(skill_factor == k)[0]
+
+        if len(idx) == 0:
+            # fallback: global best on task k
+            best_idx = np.argmin(factorial_cost[:, k])
+        else:
+            # ✅ use task-specific performance
+            best_idx = idx[np.argmin(factorial_cost[idx, k])]
+
+        result.x = population[best_idx]
+        result.fun = factorial_cost[best_idx, k]
+        result.message = message
+        result.nit = t
+        result.nfev = (t + 1) * N
+
+        results.append(result)
+
+    return results
+ 
 ###################### Mating Matrix #####################
 
 def known_classes(fitness, threshold=0.1):
@@ -137,26 +164,14 @@ def bidirectional_selection(scores, max_attempts=100, return_loners=True):
             b = choices.get(a)
             if (
                 b is not None and
-                b in available and
-                choices.get(b) == a and
-                a not in matched and
-                b not in matched
+                choices.get(b) == a
             ):
                 pair = tuple(sorted((a, b)))
-                pairs.append(pair)
                 pairs.append(pair)
                 matched.update([a, b])
 
         # Step 3: remove matched
         available -= matched
-
-        # Step 4 (optional but important): fallback greedy pairing
-        if len(matched) == 0:
-            # no mutual matches → force pairing to avoid deadlock
-            a = available.pop()
-            b = available.pop()
-            pair = tuple(sorted((a, b)))
-            pairs.append(pair)
         
         retry += 1
     loners = list(available)
@@ -253,8 +268,13 @@ def semfo(functions, config, callback=None):
         factorial_cost[:N] = factorial_cost[:N][permutation_index]
         factorial_cost[N:] = np.inf
 
+        # evaluate fitness
+        for sf in range(K):
+            for i in range(2 * N):
+                factorial_cost[i, sf] = functions[sf](population[i])
+        #print(factorial_cost)
+
         # SESiL mating
-        print(factorial_cost)
         pairs, loners = mate_with_population_info(
                                             N,
                                             factorial_cost, 
@@ -262,6 +282,8 @@ def semfo(functions, config, callback=None):
                                             weight_extra=0.9, 
                                             weight_common=0.1,
                                             max_attempts=max_attempts)
+        print(len(pairs))
+        print(len(loners))
 
         # ---- pairs (crossover) ----
         for k, (i, j) in enumerate(pairs):
@@ -300,12 +322,12 @@ def semfo(functions, config, callback=None):
         results = get_optimization_results(t, population, factorial_cost, scalar_fitness, skill_factor, message)
         if callback:
             callback(results)
-        '''
+        ''''''
         ########################################################
         fitness_values = [res.fun for res in results]
         avg_fitness = sum(fitness_values) / len(fitness_values)
         writer.writerow([t] + fitness_values + [avg_fitness])
         ########################################################
-        '''
+        
         desc = 'gen:{} fitness:{} message:{}'.format(t, ' '.join('{:0.6f}'.format(res.fun) for res in results), message)
         iterator.set_description(desc)
