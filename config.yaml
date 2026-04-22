@@ -1,5 +1,5 @@
-repeat: 15
-pop_size: 10
+repeat: 30
+pop_size: 50
 num_iter: 5000
 sbxdi: 15
 pmdi: 15

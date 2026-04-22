@@ -20,7 +20,7 @@ def main():
   func_high_similarity = func4 + func5
 
   for exp_id in range(config['repeat']):
-    ''''''
+    '''
     print('[+] EA - %d/%d' % (exp_id, config['repeat']))
     cea(func_low_similarity, config, callback)
   
@@ -29,7 +29,7 @@ def main():
 
     print('[+] MFEAII - %d/%d' % (exp_id, config['repeat']))
     mfeaii(func_low_similarity, config, callback)
-    
+    '''
     print('[+] MFEAII-FSESiL - %d/%d' % (exp_id, config['repeat']))
     mfeaii_fsesil(func_low_similarity, config, callback)
 

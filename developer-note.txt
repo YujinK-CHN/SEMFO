@@ -1,0 +1,10 @@
+SEMFO_v1 is a draft design branch where we start with.
+
+while loop through generations:
+
+    - initialize population -> N = config['pop_size'] * K to align its size with mfeaii.
+
+    - skill_factor = [[0,0,..., x N], [1,1,..., x N], ..., x Number of tasks]
+      *At beginning* each agent in semfo is treated as multi-task solutions.
+
+    - evaluate fitness of each agent
