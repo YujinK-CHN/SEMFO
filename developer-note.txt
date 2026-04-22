@@ -4,7 +4,33 @@ while loop through generations:
 
     - initialize population -> N = config['pop_size'] * K to align its size with mfeaii.
 
-    - skill_factor = [[0,0,..., x N], [1,1,..., x N], ..., x Number of tasks]
-      *At beginning* each agent in semfo is treated as multi-task solutions.
+    - *At beginning* each agent in semfo is treated as multi-task solutions.
 
-    - evaluate fitness of each agent
+    - skill_factor = [xN], each agent initialized with a random skill 
+
+    - evaluate fitness of each agent f = [f_{T1}, f_{T2}, ..., Number of tasks]
+      factorial_cost = np.full([N, K], np.inf)
+
+    - Dynamic weight coeficients in score_function -> w1 and w2 in 
+      (w1 x total extra skills'fitness) + (w2 x total common skills'fitness)
+      *At beginning* we focus on knowledge transfer so that we leverage the whole population.
+      *After a threshold* we assume that they used up the extra knowledge so we shift attention to common skills.
+    
+    - Career/skill threshold: after performance reach this point, we assign each agent a career/specialized skill.
+
+    # --------- sesil mating ------------------------
+    func mating_score -> helper
+    func probabilistic_choice -> helper
+    func bidirectional_selection -> get pairs (here we have limited amount of mating attempt, only loners mate).
+
+    # --------- crossover pairs as in mfea ----------
+    ...
+
+    # ----------mutate loners -----------------------
+    differentiable with relatives based on the skill_factor
+
+    # ----------performance evaluation --------------
+    use evaluation_factor, pick the best fitness for "results"
+
+====================================================================
+After two agents mate, we produce two offspring to replace them. If the offspring's performance worse than before, we cannot retrive.
