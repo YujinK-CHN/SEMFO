@@ -282,8 +282,6 @@ def semfo(functions, config, callback=None):
                                             weight_extra=0.9, 
                                             weight_common=0.1,
                                             max_attempts=max_attempts)
-        print(len(pairs))
-        print(len(loners))
 
         # ---- pairs (crossover) ----
         for k, (i, j) in enumerate(pairs):
