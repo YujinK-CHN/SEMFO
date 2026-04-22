@@ -7,4 +7,5 @@ pswap: 0.5
 dimension: 50
 rmp: 0.3
 tau: 0.01
+max_attempts: 100
 psesil: 0.5

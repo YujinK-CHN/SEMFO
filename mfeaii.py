@@ -25,6 +25,7 @@ def mfeaii(functions, config, callback=None):
   for i in range(2 * N):
     sf = skill_factor[i]
     factorial_cost[i, sf] = functions[sf](population[i])
+  print(factorial_cost)
   scalar_fitness = calculate_scalar_fitness(factorial_cost)
 
   # sort 

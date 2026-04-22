@@ -26,16 +26,17 @@ def main():
   
     print('[+] MFEA - %d/%d' % (exp_id, config['repeat']))
     mfea(func_low_similarity, config, callback)
-
+    
     print('[+] MFEAII - %d/%d' % (exp_id, config['repeat']))
     mfeaii(func_low_similarity, config, callback)
-    
+    '''
+    '''
     print('[+] MFEAII-FSESiL - %d/%d' % (exp_id, config['repeat']))
     mfeaii_fsesil(func_low_similarity, config, callback)
     '''
     print('[+] SEMFO - %d/%d' % (exp_id, config['repeat']))
     semfo(func_low_similarity, config, callback)
-    ''''''
+    
 
 if __name__ == '__main__':
   main()

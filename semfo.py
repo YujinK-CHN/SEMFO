@@ -4,6 +4,50 @@ import os
 import random
 import string
 
+import numpy as np
+
+def calculate_scalar_fitness_and_skill(factorial_cost, method="mean", p=1.0, alpha=0.5):
+    """
+    Multi-task scalar fitness + skill factor based on ranks.
+
+    Args:
+        factorial_cost: (N, K) array (lower is better)
+        method: "mean", "power", or "hybrid"
+        p: power parameter for power mean
+        alpha: weight for hybrid method
+
+    Returns:
+        scalar_fitness: (N,)
+        skill_factor: (N,)
+    """
+
+    # Rank per task (lower cost = better rank)
+    ranks = np.argsort(np.argsort(factorial_cost, axis=0), axis=0) + 1  # (N, K)
+
+    # --- Skill factor: best rank across tasks ---
+    skill_factor = np.argmin(ranks, axis=1)
+
+    # --- Scalar fitness (multi-task aggregation) ---
+    if method == "mean":
+        agg_rank = ranks.mean(axis=1)
+
+    elif method == "power":
+        # generalized mean
+        agg_rank = (np.mean(ranks ** p, axis=1)) ** (1 / p)
+
+    elif method == "hybrid":
+        min_rank = np.min(ranks, axis=1)
+        mean_rank = ranks.mean(axis=1)
+        agg_rank = alpha * min_rank + (1 - alpha) * mean_rank
+
+    else:
+        raise ValueError("Unknown method")
+
+    # Convert to fitness (higher is better)
+    scalar_fitness = 1.0 / agg_rank
+
+    return scalar_fitness, skill_factor
+    
 ###################### Mating Matrix #####################
 
 def known_classes(fitness, threshold=0.1):
@@ -40,16 +84,16 @@ def mating_score(fitness_a, fitness_b,
 
     return score
 
-def build_score_matrix(fitness_matrix, **kwargs):
+def build_score_matrix(N, fitness_matrix, **kwargs):
     """
     Build a matrix of directional mating scores.
     kwargs are passed to mating_score.
     """
     scores = {}
-    for a in range(fitness_matrix.shape[0]):
+    for a in range(N):
         fa = fitness_matrix[a]
         scores[a] = {}
-        for b in range(fitness_matrix.shape[0]):
+        for b in range(N):
             if a is b:
                 continue
             fb = fitness_matrix[b]
@@ -70,13 +114,13 @@ def probabilistic_choice(score_dict):
 
 
 
-def bidirectional_selection(scores, return_loners=True):
+def bidirectional_selection(scores, max_attempts=100, return_loners=True):
     models = list(scores.keys())
     available = set(models)
 
     pairs = []
-
-    while len(available) > 1:
+    retry = 0
+    while len(available) > 1 and retry < max_attempts:
         # Step 1: each agent picks one preferred partner
         choices = {}
         for m in available:
@@ -113,7 +157,8 @@ def bidirectional_selection(scores, return_loners=True):
             b = available.pop()
             pair = tuple(sorted((a, b)))
             pairs.append(pair)
-
+        
+        retry += 1
     loners = list(available)
 
     if return_loners:
@@ -123,13 +168,16 @@ def bidirectional_selection(scores, return_loners=True):
 
 # this will be called.
 def mate_with_population_info(
+                    N,
                     factorial_cost, 
                     threshold=0.1,
                     weight_extra=0.9, 
-                    weight_common=0.1):
+                    weight_common=0.1,
+                    max_attempts=100):
     # Build directional score matrix (from our earlier code)
     fitness_matrix = 1 / (1 + factorial_cost)
     scores = build_score_matrix(
+                        N,
                         fitness_matrix, 
                         mode="threshold", 
                         threshold=threshold, 
@@ -138,7 +186,7 @@ def mate_with_population_info(
                       )
     #print("Scores:\n", scores)
     # Do bidirectional probabilistic selection
-    pairs, loners = bidirectional_selection(scores) 
+    pairs, loners = bidirectional_selection(scores, max_attempts=max_attempts) 
     # Example output:
     # [(1,2), (8,13), (7,10), ...]
 
@@ -147,105 +195,117 @@ def mate_with_population_info(
 
 
 def semfo(functions, config, callback=None):
-  # unpacking hyper-parameters
-  K = len(functions)
-  N = config['pop_size'] * K
-  D = config['dimension']
-  T = config['num_iter']
-  sbxdi = config['sbxdi']
-  pmdi  = config['pmdi']
-  pswap = config['pswap']
-  tau = config['tau']
-  rmp_matrix = np.zeros([K, K])
+    # unpacking hyper-parameters
+    K = len(functions)
+    N = config['pop_size'] * K
+    D = config['dimension']
+    T = config['num_iter']
+    sbxdi = config['sbxdi']
+    pmdi  = config['pmdi']
+    pswap = config['pswap']
+    tau = config['tau']
+    max_attempts = config['max_attempts']
+    rmp_matrix = np.zeros([K, K])
 
-  # initialize
-  population = np.random.rand(N, D)
-  skill_factor = np.array([i % K for i in range(N)])
-  factorial_cost = np.full([N, K], np.inf)
-  scalar_fitness = np.empty([N])
-
-  # evaluate
-  for sf in range(K):
-     for i in range(N):
-        factorial_cost[i, sf] = functions[sf](population[i])
-
-  ###################################################
-  # ensure folder exists 
-  os.makedirs("outputs", exist_ok=True)
-  # generate unique filename
-  while True:
-      rand_code = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
-      filename = f"outputs/results/CIMS_CILS_NIMS/semfo/semfo_{rand_code}.csv"
-      
-      if not os.path.exists(filename):
-          break  # found unused name
-      
-  # logger
-  log_file = open(filename, "w", newline="")
-  writer = csv.writer(log_file)
-
-  header = ["generation"] + [f"fitness_task_{i}" for i in range(K)] + ["fitness_avg"]
-  writer.writerow(header)
-  ###################################################
-
-  # permute current population
-  permutation_index = np.random.permutation(N)
-  population[:N] = population[:N][permutation_index]
-  skill_factor[:N] = skill_factor[:N][permutation_index]
-  factorial_cost[:N] = factorial_cost[:N][permutation_index]
-  factorial_cost[N:] = np.inf
-  #print(population.shape)
-  #print(skill_factor.shape)
-  #print(factorial_cost.shape)
-
-  # evolve
-  iterator = trange(T)
-  for t in iterator:
-    
-    # SESiL mating
-    pairs, loners = mate_with_population_info(factorial_cost, threshold=tau, weight_extra=0.9, weight_common=0.1)
-    #print(loners)
-
-    # ---- pairs (crossover) ----
-    for (i, j) in pairs:
-      p1, p2 = population[i], population[j]
-      #sf1, sf2 = skill_factor[i], skill_factor[j]
-
-      c1, c2 = sbx_crossover(p1, p2, sbxdi)
-      c1 = mutate(c1, pmdi)
-      c2 = mutate(c2, pmdi)
-      #sf_c1 = sf1 if np.random.rand() < 0.5 else sf2
-      #sf_c2 = sf1 if np.random.rand() < 0.5 else sf2
-      population[i] = c1
-      population[j] = c2
-      #skill_factor[i] = sf_c1
-      #skill_factor[j] = sf_c2
-
+    # initialize
+    population = np.random.rand(2 * N, D)
+    skill_factor = np.array([i % K for i in range(2 * N)])
+    factorial_cost = np.full([2 * N, K], np.inf)
+    scalar_fitness = np.empty([2 * N])
 
     # evaluate
     for sf in range(K):
-      for i in range(N):
-          factorial_cost[i, sf] = functions[sf](population[i])
-    scalar_fitness = calculate_scalar_fitness(factorial_cost)
+        for i in range(2 * N):
+            factorial_cost[i, sf] = functions[sf](population[i])
 
-    # sort
+    # sort 
     sort_index = np.argsort(scalar_fitness)[::-1]
     population = population[sort_index]
     skill_factor = skill_factor[sort_index]
     factorial_cost = factorial_cost[sort_index]
-    scalar_fitness = scalar_fitness[sort_index]
 
-    # optimization info
-    message = {'algorithm': 'mfeaii', 'rmp':round(rmp_matrix[0, 1], 1)}
-    results = get_optimization_results(t, population, factorial_cost, scalar_fitness, skill_factor, message)
-    if callback:
-      callback(results)
+    ###################################################
+    # ensure folder exists 
+    os.makedirs("outputs", exist_ok=True)
+    # generate unique filename
+    while True:
+        rand_code = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
+        filename = f"outputs/results/CIMS_CILS_NIMS/semfo/semfo_{rand_code}.csv"
+        
+        if not os.path.exists(filename):
+            break  # found unused name
+        
+    # logger
+    log_file = open(filename, "w", newline="")
+    writer = csv.writer(log_file)
 
-    ########################################################
-    fitness_values = [res.fun for res in results]
-    avg_fitness = sum(fitness_values) / len(fitness_values)
-    writer.writerow([t] + fitness_values + [avg_fitness])
-    ########################################################
+    header = ["generation"] + [f"fitness_task_{i}" for i in range(K)] + ["fitness_avg"]
+    writer.writerow(header)
+    ###################################################
 
-    desc = 'gen:{} fitness:{} message:{}'.format(t, ' '.join('{:0.6f}'.format(res.fun) for res in results), message)
-    iterator.set_description(desc)
+    # evolve
+    iterator = trange(T)
+    for t in iterator:
+        # permute current population
+        permutation_index = np.random.permutation(N)
+        population[:N] = population[:N][permutation_index]
+        skill_factor[:N] = skill_factor[:N][permutation_index]
+        factorial_cost[:N] = factorial_cost[:N][permutation_index]
+        factorial_cost[N:] = np.inf
+
+        # SESiL mating
+        print(factorial_cost)
+        pairs, loners = mate_with_population_info(
+                                            N,
+                                            factorial_cost, 
+                                            threshold=tau, 
+                                            weight_extra=0.9, 
+                                            weight_common=0.1,
+                                            max_attempts=max_attempts)
+
+        # ---- pairs (crossover) ----
+        for k, (i, j) in enumerate(pairs):
+            p1, p2 = population[i], population[j]
+            sf1, sf2 = skill_factor[i], skill_factor[j]
+
+            c1, c2 = sbx_crossover(p1, p2, sbxdi)
+            c1 = mutate(c1, pmdi)
+            c2 = mutate(c2, pmdi)
+            if np.random.rand() < 0.5: skill_factor[N + i] = sf1
+            else: skill_factor[N + i] = sf2
+            if np.random.rand() < 0.5: skill_factor[N + i + 1] = sf1
+            else: skill_factor[N + i + 1] = sf2
+            population[N + k, :], population[N + k + 1, :] = c1[:], c2[:]
+
+
+        # evaluate
+        for i in range(N, 2 * N):
+            sf = skill_factor[i]
+            factorial_cost[i, sf] = functions[sf](population[i])
+        scalar_fitness = calculate_scalar_fitness(factorial_cost)
+
+        # sort
+        sort_index = np.argsort(scalar_fitness)[::-1]
+        population = population[sort_index]
+        skill_factor = skill_factor[sort_index]
+        factorial_cost = factorial_cost[sort_index]
+
+        best_fitness = np.min(factorial_cost, axis=0)
+        c1 = population[np.where(skill_factor == 0)][0]
+        c2 = population[np.where(skill_factor == 1)][0]
+        scalar_fitness = scalar_fitness[sort_index]
+
+        # optimization info
+        message = {'algorithm': 'semfo', 'rmp':round(rmp_matrix[0, 1], 1)}
+        results = get_optimization_results(t, population, factorial_cost, scalar_fitness, skill_factor, message)
+        if callback:
+            callback(results)
+        '''
+        ########################################################
+        fitness_values = [res.fun for res in results]
+        avg_fitness = sum(fitness_values) / len(fitness_values)
+        writer.writerow([t] + fitness_values + [avg_fitness])
+        ########################################################
+        '''
+        desc = 'gen:{} fitness:{} message:{}'.format(t, ' '.join('{:0.6f}'.format(res.fun) for res in results), message)
+        iterator.set_description(desc)
