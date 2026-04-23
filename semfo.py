@@ -3,50 +3,9 @@ import csv
 import os
 import random
 import string
-
 import numpy as np
 
-def calculate_scalar_fitness_and_skill(factorial_cost, method="mean", p=1.0, alpha=0.5):
-    """
-    Multi-task scalar fitness + skill factor based on ranks.
 
-    Args:
-        factorial_cost: (N, K) array (lower is better)
-        method: "mean", "power", or "hybrid"
-        p: power parameter for power mean
-        alpha: weight for hybrid method
-
-    Returns:
-        scalar_fitness: (N,)
-        skill_factor: (N,)
-    """
-
-    # Rank per task (lower cost = better rank)
-    ranks = np.argsort(np.argsort(factorial_cost, axis=0), axis=0) + 1  # (N, K)
-
-    # --- Skill factor: best rank across tasks ---
-    skill_factor = np.argmin(ranks, axis=1)
-
-    # --- Scalar fitness (multi-task aggregation) ---
-    if method == "mean":
-        agg_rank = ranks.mean(axis=1)
-
-    elif method == "power":
-        # generalized mean
-        agg_rank = (np.mean(ranks ** p, axis=1)) ** (1 / p)
-
-    elif method == "hybrid":
-        min_rank = np.min(ranks, axis=1)
-        mean_rank = ranks.mean(axis=1)
-        agg_rank = alpha * min_rank + (1 - alpha) * mean_rank
-
-    else:
-        raise ValueError("Unknown method")
-
-    # Convert to fitness (higher is better)
-    scalar_fitness = 1.0 / agg_rank
-
-    return scalar_fitness, skill_factor
 
 def get_optimization_results(t, population, factorial_cost, scalar_fitness, skill_factor, message):
     K = factorial_cost.shape[1]
@@ -277,9 +236,9 @@ def semfo(functions, config, callback=None):
 
         # adaptive threshold on weight coefficients and SESiL mating
         genotype_div = np.mean(np.std(population, axis=0))
-        cost_norm = (factorial_cost - factorial_cost.mean(axis=0)) / (factorial_cost.std(axis=0) + 1e-12)
-        performance_div = np.mean(np.std(cost_norm, axis=0))
-        total_div = 0.5 * genotype_div + 0.5 * performance_div
+        #cost_norm = (factorial_cost - factorial_cost.mean(axis=0)) / (factorial_cost.std(axis=0) + 1e-12)
+        #performance_div = np.mean(np.std(cost_norm, axis=0))
+        total_div = genotype_div #+ 0.5 * performance_div
         w1 = total_div / (1 + total_div)
         w2 = 1 - w1
         print(w1)

@@ -39,7 +39,7 @@ If the offspring's performance worse than before, we cannot retrive.
 Evaluation? Still consider the skill_factor? In MFEA, each agent is a specialist on one task. 
 In pure sesil, would be a generalist. Evaluate an agent on 4 tasks vs single task performance in MFEA.
 
-------------------------------------------------------------------
+------------------------------------------------------------------ 2026-04-23
 
 Dynamic weight
 
@@ -59,3 +59,10 @@ Phenotype / performance diversity → factorial_cost (N, K)
 Because two agents can be:
 very different in parameters but behave similarly.
 or similar in parameters but perform very differently.
+
+According to the result results 2026-04-23 adaptive, 
+which has pop=50 and still using their evaluation rules (island model),
+the performance is not good. So I want to try two things for the next:
+1. increasing mating threshold.
+2. manually designed weight coefficients and career threshold.
+3. very small population size.
