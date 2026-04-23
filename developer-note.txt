@@ -39,7 +39,7 @@ If the offspring's performance worse than before, we cannot retrive.
 Evaluation? Still consider the skill_factor? In MFEA, each agent is a specialist on one task. 
 In pure sesil, would be a generalist. Evaluate an agent on 4 tasks vs single task performance in MFEA.
 
------------------------------------------------------------------- 2026-04-23
+------------------------------------------------------------------ 2026-04-23 adaptive
 
 Dynamic weight
 
@@ -60,9 +60,34 @@ Because two agents can be:
 very different in parameters but behave similarly.
 or similar in parameters but perform very differently.
 
+So, I did:
+genotype_div = np.mean(np.std(population, axis=0)) <---- diversity of solutions
+total_div = genotype_div (optional: + 0.5 * performance_div)
+w1 = total_div / (1 + total_div)
+w2 = 1 - w1
+I observe that w1 decrease while w2 increase through generations
+
 According to the result results 2026-04-23 adaptive, 
 which has pop=50 and still using their evaluation rules (island model),
 the performance is not good. So I want to try two things for the next:
-1. increasing mating threshold.
-2. manually designed weight coefficients and career threshold.
+1. increasing mating threshold. (Tried below)
+2. manually designed weight coefficients and career threshold. (Tried below)
 3. very small population size.
+
+------------------------------------------------------------------ 2026-04-23 threshold weight
+
+Using diversity as threshold to switch the weight mode.
+increasing mating threshold 0.5->0.7
+monitoring the number of pairs and loners.
+
+I can see the performance getting much better, but the evaluation on some task looks weird,
+I think that's caused by the island evaluation (evaluate only based on the given skill_factor
+but our method don't use the skill_factor). **We need our own evaluation rule and MFEA needs to be
+evaluated with our rules.** high prioty <------ next branch
+
+At begining, I expect agents to be generalists because the extra skills are more extractive.
+Add one more item todo list:
+4. Kill half strategy might have better ways like kill loners. But, loners are important for
+exploration, because loners are usually more than pairs, we mutate them.
+
+------------------------------------------------------------------ 2026-04-23 6tasks pop2

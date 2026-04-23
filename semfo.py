@@ -233,14 +233,21 @@ def semfo(functions, config, callback=None):
         for sf in range(K):
             for i in range(2 * N):
                 factorial_cost[i, sf] = functions[sf](population[i])
-
+        ''''''
         # adaptive threshold on weight coefficients and SESiL mating
         genotype_div = np.mean(np.std(population, axis=0))
-        #cost_norm = (factorial_cost - factorial_cost.mean(axis=0)) / (factorial_cost.std(axis=0) + 1e-12)
-        #performance_div = np.mean(np.std(cost_norm, axis=0))
         total_div = genotype_div #+ 0.5 * performance_div
-        w1 = total_div / (1 + total_div)
-        w2 = 1 - w1
+        #w1 = total_div / (1 + total_div)
+        #w2 = 1 - w1
+        
+
+        if total_div / (1 + total_div) > 0.13:
+            w1 = 0.9
+            w2 = 0.1
+        else:
+            w1 = 0.1
+            w2 = 0.9
+        print(total_div / (1 + total_div))
         print(w1)
         print(w2)
         pairs, loners = mate_with_population_info(
@@ -250,6 +257,8 @@ def semfo(functions, config, callback=None):
                                             weight_extra=w1, 
                                             weight_common=w2,
                                             max_attempts=max_attempts)
+        print(len(pairs))
+        print(len(loners))
 
         # ---- pairs (crossover) ----
         index = 0
