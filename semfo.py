@@ -79,7 +79,6 @@ def get_optimization_results(t, population, factorial_cost, scalar_fitness, skil
 
 def known_classes(fitness, threshold=0.1):
     """Return indices of classes this model knows (above threshold)."""
-    #print(fitness)
     return {i for i, acc in enumerate(fitness) if acc > threshold}
 
 
@@ -185,12 +184,15 @@ def bidirectional_selection(scores, max_attempts=100, return_loners=True):
 def mate_with_population_info(
                     N,
                     factorial_cost, 
-                    threshold=0.1,
+                    threshold=0.5,
                     weight_extra=0.9, 
                     weight_common=0.1,
                     max_attempts=100):
-    # Build directional score matrix (from our earlier code)
-    fitness_matrix = 1 / (1 + factorial_cost)
+    
+    # Build directional score matrix
+    ranks = np.argsort(np.argsort(factorial_cost, axis=0), axis=0) + 1
+    fitness_matrix = 1 / ranks
+    #print(fitness_matrix[:3])
     scores = build_score_matrix(
                         N,
                         fitness_matrix, 
@@ -267,36 +269,44 @@ def semfo(functions, config, callback=None):
         skill_factor[:N] = skill_factor[:N][permutation_index]
         factorial_cost[:N] = factorial_cost[:N][permutation_index]
         factorial_cost[N:] = np.inf
-
+        
         # evaluate fitness
         for sf in range(K):
             for i in range(2 * N):
                 factorial_cost[i, sf] = functions[sf](population[i])
-        #print(factorial_cost)
 
-        # SESiL mating
+        # adaptive threshold on weight coefficients and SESiL mating
+        genotype_div = np.mean(np.std(population, axis=0))
+        cost_norm = (factorial_cost - factorial_cost.mean(axis=0)) / (factorial_cost.std(axis=0) + 1e-12)
+        performance_div = np.mean(np.std(cost_norm, axis=0))
+        total_div = 0.5 * genotype_div + 0.5 * performance_div
+        w1 = total_div / (1 + total_div)
+        w2 = 1 - w1
+        print(w1)
+        print(w2)
         pairs, loners = mate_with_population_info(
                                             N,
                                             factorial_cost, 
                                             threshold=tau, 
-                                            weight_extra=0.9, 
-                                            weight_common=0.1,
+                                            weight_extra=w1, 
+                                            weight_common=w2,
                                             max_attempts=max_attempts)
 
         # ---- pairs (crossover) ----
-        for k, (i, j) in enumerate(pairs):
+        index = 0
+        for k in range(0, len(pairs), 2):
+            i, j = pairs[k]
             p1, p2 = population[i], population[j]
-            sf1, sf2 = skill_factor[i], skill_factor[j]
-
             c1, c2 = sbx_crossover(p1, p2, sbxdi)
             c1 = mutate(c1, pmdi)
             c2 = mutate(c2, pmdi)
-            if np.random.rand() < 0.5: skill_factor[N + i] = sf1
-            else: skill_factor[N + i] = sf2
-            if np.random.rand() < 0.5: skill_factor[N + i + 1] = sf1
-            else: skill_factor[N + i + 1] = sf2
             population[N + k, :], population[N + k + 1, :] = c1[:], c2[:]
+            index = N + k + 1
 
+        for k, i in enumerate(loners):
+            p = population[i]
+            c = mutate(p, pmdi)
+            population[index+k, :] = c[:]
 
         # evaluate
         for i in range(N, 2 * N):
@@ -309,8 +319,6 @@ def semfo(functions, config, callback=None):
         population = population[sort_index]
         skill_factor = skill_factor[sort_index]
         factorial_cost = factorial_cost[sort_index]
-
-        best_fitness = np.min(factorial_cost, axis=0)
         c1 = population[np.where(skill_factor == 0)][0]
         c2 = population[np.where(skill_factor == 1)][0]
         scalar_fitness = scalar_fitness[sort_index]

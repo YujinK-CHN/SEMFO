@@ -38,3 +38,24 @@ If the offspring's performance worse than before, we cannot retrive.
 
 Evaluation? Still consider the skill_factor? In MFEA, each agent is a specialist on one task. 
 In pure sesil, would be a generalist. Evaluate an agent on 4 tasks vs single task performance in MFEA.
+
+------------------------------------------------------------------
+
+Dynamic weight
+
+Early: w1↑, encourage cross-task transfer
+Later: w2↑, focus on specialization
+
+Early: agents are generalists
+Later: agents become specialists
+
+# adaptive threshold on weight coefficients
+Using only decision-space diversity (population ∈ ℝ^{N×D}) is good, 
+but in multitask optimization you can get much better signals by combining:
+
+Genotype diversity → population (N, D)
+Phenotype / performance diversity → factorial_cost (N, K)
+
+Because two agents can be:
+very different in parameters but behave similarly.
+or similar in parameters but perform very differently.
