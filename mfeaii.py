@@ -106,7 +106,6 @@ def mfeaii(functions, config, callback=None):
       factorial_cost[i, sf] = functions[sf](population[i])
     scalar_fitness = calculate_scalar_fitness(factorial_cost)
     
-
     # sort
     sort_index = np.argsort(scalar_fitness)[::-1]
     population = population[sort_index]

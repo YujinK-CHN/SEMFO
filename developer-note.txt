@@ -37,3 +37,39 @@ psesil: 0.5
                   
 ------------------------------------------------------------------ 2026-04-24 v2 eval checkpoint
 
+"fix the evaluation first, their island evaluation is not fair to us.
+Now we allow MFEAs to keep using island model to update, but we evaluate on
+the average/max population-performance per task through the generations."
+
+This is just an experimental section. On average population performance of each task, 
+rather than the best individual performance. I intend to check the generalist performance of
+agents cross tasks. This is one of aspects where our method is good at.
+
+Best case: With very small population, our method not only achieves best performance on 
+half number of tasks, but also the agents achieve dominated multi-tasking performance in
+contract with MFEAs and CEA.
+
+So,
+1. I implement a new function for monitoring average population performance of each task.
+2. Note that, I also logged the min-max performance per task per generation.
+3. kill strategy with skill_factor doesn't fit anymore. 
+   I replace it with a multi-task aware survival strategy.
+
+Think of SEMFO survival as solving two competing pressures:
+
+1. Exploit (per-task best solutions)
+You must not lose the best individuals for each task
+Otherwise knowledge transfer becomes meaningless
+2. Explore / transfer
+Keep individuals that are useful bridges across tasks
+Even if they are not best on any single task
+
+Step 1 — Hard elitism per task
+
+Step 2 — Define a “utility score”:
+a score that:
+Rewards being good at any task (specialists survive)
+Slightly rewards being decent at multiple tasks (transfer agents survive)
+Option -> min-rank with soft backup
+
+Step 3 — Fill remaining slots

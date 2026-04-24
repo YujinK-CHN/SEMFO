@@ -4,7 +4,36 @@ import os
 import random
 import string
 import numpy as np
- 
+
+##################### SEMFO survival #####################
+
+# Min-rank with soft backup
+def semfo_survival(factorial_cost, keep_ratio=0.5):
+    N, K = factorial_cost.shape
+    keep_n = int(N * keep_ratio)
+
+    # Step 1: task elites
+    elite_idx = np.argmin(factorial_cost, axis=0)
+    selected = set(elite_idx.tolist())
+
+    # Step 2: rank-based utility
+    ranks = np.argsort(np.argsort(factorial_cost, axis=0), axis=0) + 1
+    best_rank = np.min(ranks, axis=1)
+    mean_rank = np.mean(ranks, axis=1)
+
+    score = best_rank + 0.3 * mean_rank
+
+    # Step 3: fill remaining
+    order = np.argsort(score)
+    for i in order:
+        if len(selected) >= keep_n:
+            break
+        selected.add(i)
+
+    return np.array(list(selected))
+
+##################### SEMFO survival #####################
+
 ###################### Mating Matrix #####################
 
 def known_classes(fitness, threshold=0.1):
@@ -154,24 +183,16 @@ def semfo(functions, config, callback=None):
     pswap = config['pswap']
     tau = config['tau']
     max_attempts = config['max_attempts']
-    rmp_matrix = np.zeros([K, K])
 
     # initialize
-    population = np.random.rand(2 * N, D)
-    skill_factor = np.array([i % K for i in range(2 * N)])
+    population = np.random.rand(N, D)
     factorial_cost = np.full([2 * N, K], np.inf)
-    scalar_fitness = np.empty([2 * N])
 
     # evaluate
     for sf in range(K):
         for i in range(2 * N):
             factorial_cost[i, sf] = functions[sf](population[i])
 
-    # sort 
-    sort_index = np.argsort(scalar_fitness)[::-1]
-    population = population[sort_index]
-    skill_factor = skill_factor[sort_index]
-    factorial_cost = factorial_cost[sort_index]
 
     ###################################################
     # ensure folder exists 
@@ -200,12 +221,6 @@ def semfo(functions, config, callback=None):
     div_history = []
     iterator = trange(T)
     for t in iterator:
-        # permute current population
-        permutation_index = np.random.permutation(N)
-        population[:N] = population[:N][permutation_index]
-        skill_factor[:N] = skill_factor[:N][permutation_index]
-        factorial_cost[:N] = factorial_cost[:N][permutation_index]
-        factorial_cost[N:] = np.inf
         
         # evaluate fitness
         for sf in range(K):
@@ -265,22 +280,16 @@ def semfo(functions, config, callback=None):
         for sf in range(K):
             for i in range(2 * N):
                 factorial_cost[i, sf] = functions[sf](population[i])
-        scalar_fitness = calculate_scalar_fitness(factorial_cost)
-
-        # sort
-        sort_index = np.argsort(scalar_fitness)[::-1]
-        population = population[sort_index]
-        skill_factor = skill_factor[sort_index]
-        factorial_cost = factorial_cost[sort_index]
-        c1 = population[np.where(skill_factor == 0)][0]
-        c2 = population[np.where(skill_factor == 1)][0]
-        scalar_fitness = scalar_fitness[sort_index]
 
         # optimization info
         message = {'algorithm': 'semfo', 'div: ':div}
         results = get_global_optimization_results(t, population, factorial_cost, message)
         if callback:
             callback(results)
+        
+        # ------- SEMFO survival -------
+        population = semfo_survival(factorial_cost)
+        print(population.shape)
             
         ####################### SEMFO evaluation #######################
         ''''''
