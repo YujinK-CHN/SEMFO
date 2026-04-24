@@ -74,7 +74,7 @@ the performance is not good. So I want to try two things for the next:
 2. manually designed weight coefficients and career threshold. (Tried below)
 3. very small population size.
 
------------------------------------------------------------------- 2026-04-23 threshold weight
+------------------------------------------------------------------ 2026-04-23 dynamic weight
 
 Using diversity as threshold to switch the weight mode.
 increasing mating threshold 0.5->0.7
@@ -88,6 +88,29 @@ evaluated with our rules.** high prioty <------ next branch
 At begining, I expect agents to be generalists because the extra skills are more extractive.
 Add one more item todo list:
 4. Kill half strategy might have better ways like kill loners. But, loners are important for
-exploration, because loners are usually more than pairs, we mutate them.
+exploration, because loners are usually more than pairs, we mutate them. (no no no, there is a leak)
+
+!!!! average agents per task performance. I want to check that the average pop performance per
+task as our standard. Then each agent is treated as a generalist, then are try to say: our 
+generalist performance is comparable with MFEA's specialist performacne. (their performance
+now become the upper bound).
+
+------------------------------------------------------------------ 2026-04-23 threshold weight
+
+I tried: Rather than make the dynamic values to directly work on weights, this time I implement
+a dynamic threshold for that. If current diversity is higher than recent average → explore
+If lower than recent average → exploit. This is self-calibrating.
 
 ------------------------------------------------------------------ 2026-04-23 6tasks pop2
+
+
+
+
+=================================================================== This branch stop here
+
+Next:
+1. fix the evaluation first, their island evaluation is not fair to us.
+2. see if we can make the solutions converage faster. Especially on mutation.
+3. find if there are any aspect, ours is good at. 
+(like, if ours works better on very small population)
+4. plot average population per task performance through the generation.

@@ -57,6 +57,8 @@ def mating_score(fitness_a, fitness_b,
         weight_extra: weight for extra skills (B knows what A doesn't)
         weight_common: weight for common skills (overlap)
     """
+    #print(fitness_a)
+    #print(fitness_b)
     if mode == "threshold":
         known_a = known_classes(fitness_a, threshold)
         known_b = known_classes(fitness_b, threshold)
@@ -66,7 +68,7 @@ def mating_score(fitness_a, fitness_b,
 
         score = weight_extra * sum(fitness_b[i] for i in extra_skills)
         score += weight_common * sum(fitness_b[i] for i in common_skills)
-
+    #print("score: ", score)
     return score
 
 def build_score_matrix(N, fitness_matrix, **kwargs):
@@ -220,6 +222,7 @@ def semfo(functions, config, callback=None):
     ###################################################
 
     # evolve
+    div_history = []
     iterator = trange(T)
     for t in iterator:
         # permute current population
@@ -233,21 +236,27 @@ def semfo(functions, config, callback=None):
         for sf in range(K):
             for i in range(2 * N):
                 factorial_cost[i, sf] = functions[sf](population[i])
-        ''''''
+        
         # adaptive threshold on weight coefficients and SESiL mating
         genotype_div = np.mean(np.std(population, axis=0))
-        total_div = genotype_div #+ 0.5 * performance_div
-        #w1 = total_div / (1 + total_div)
-        #w2 = 1 - w1
-        
-
-        if total_div / (1 + total_div) > 0.13:
+        '''
+        div = genotype_div + 0.5 * performance_div
+        w1 = total_div / (1 + total_div)
+        w2 = 1 - w1
+        '''
+        div = genotype_div / (1 + genotype_div)
+        div_history.append(div)
+        window = 5
+        if len(div_history) > window:
+            div_history.pop(0)
+        threshold = np.mean(div_history)
+        if div > threshold:
             w1 = 0.9
             w2 = 0.1
         else:
             w1 = 0.1
             w2 = 0.9
-        print(total_div / (1 + total_div))
+        print(threshold)
         print(w1)
         print(w2)
         pairs, loners = mate_with_population_info(
