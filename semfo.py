@@ -32,7 +32,7 @@ def semfo_survival(population, factorial_cost, keep_ratio=0.5):
 
     # Step 3: fill remaining
     order = np.argsort(score)
-    print(np.sort(score)[:5])
+    
     for i in order:
         if len(selected) >= keep_n:
             break

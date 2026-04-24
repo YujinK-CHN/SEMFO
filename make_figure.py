@@ -98,3 +98,5 @@ if __name__ == "__main__":
     plot_results(base_dir, column)
     column = "fitness_task_5"
     plot_results(base_dir, column)
+    column = "diversity"
+    plot_results(base_dir, column)
