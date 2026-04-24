@@ -8,9 +8,16 @@ import numpy as np
 ##################### SEMFO survival #####################
 
 # Min-rank with soft backup
-def semfo_survival(factorial_cost, keep_ratio=0.5):
-    N, K = factorial_cost.shape
-    keep_n = int(N * keep_ratio)
+def semfo_survival(population, factorial_cost, keep_ratio=0.5):
+    """
+    population: (2N, D)
+    factorial_cost: (2N, K)
+    
+    Returns:
+        population with top N individuals placed in population[0:N]
+    """
+    total_N, K = factorial_cost.shape
+    keep_n = int(total_N * keep_ratio)  # should be N
 
     # Step 1: task elites
     elite_idx = np.argmin(factorial_cost, axis=0)
@@ -30,7 +37,13 @@ def semfo_survival(factorial_cost, keep_ratio=0.5):
             break
         selected.add(i)
 
-    return np.array(list(selected))
+    selected = np.array(list(selected))
+
+    # CRITICAL: copy survivors into first half
+    new_population = population.copy()
+    new_population[:keep_n] = population[selected]
+
+    return new_population
 
 ##################### SEMFO survival #####################
 
@@ -185,7 +198,7 @@ def semfo(functions, config, callback=None):
     max_attempts = config['max_attempts']
 
     # initialize
-    population = np.random.rand(N, D)
+    population = np.random.rand(2 * N, D)
     factorial_cost = np.full([2 * N, K], np.inf)
 
     # evaluate
@@ -288,7 +301,7 @@ def semfo(functions, config, callback=None):
             callback(results)
         
         # ------- SEMFO survival -------
-        population = semfo_survival(factorial_cost)
+        population = semfo_survival(population, factorial_cost)
         print(population.shape)
             
         ####################### SEMFO evaluation #######################
