@@ -90,7 +90,7 @@ Add one more item todo list:
 4. Kill half strategy might have better ways like kill loners. But, loners are important for
 exploration, because loners are usually more than pairs, we mutate them. (no no no, there is a leak)
 
-!!!! average agents per task performance. I want to check that the average pop performance per
+!!!! the average population performance per task through the generations. I want to check that the average pop performance per
 task as our standard. Then each agent is treated as a generalist, then are try to say: our 
 generalist performance is comparable with MFEA's specialist performacne. (their performance
 now become the upper bound).
@@ -103,14 +103,21 @@ If lower than recent average → exploit. This is self-calibrating.
 
 ------------------------------------------------------------------ 2026-04-23 6tasks pop2
 
-
+Move to next branch -> below 4. find if there are any aspects, ours is good at. 
 
 
 =================================================================== This branch stop here
 
 Next:
 1. fix the evaluation first, their island evaluation is not fair to us.
-2. see if we can make the solutions converage faster. Especially on mutation.
-3. find if there are any aspect, ours is good at. 
-(like, if ours works better on very small population)
-4. plot average population per task performance through the generation.
+Now we allow MFEAs to keep using island model to update, but we evaluate on
+the average/max population-performance per task through the generations.
+2. kill strategy.
+3. see if we can make the solutions converage faster. Especially on mutation.
+4. find if there are any aspects, ours is good at. 
+(like, if ours works better on very small population; higher dimension)
+
+
+ideas:
+I want to make the retries in mating process more meaningfull.
+Randomly switch mutation mode between differentiable and standard?
