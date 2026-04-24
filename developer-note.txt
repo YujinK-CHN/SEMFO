@@ -101,10 +101,11 @@ I tried: Rather than make the dynamic values to directly work on weights, this t
 a dynamic threshold for that. If current diversity is higher than recent average → explore
 If lower than recent average → exploit. This is self-calibrating.
 
------------------------------------------------------------------- 2026-04-23 6tasks pop2
+------------------------------------------------------------------ 2026-04-23 pop2 threshold weight
 
-Move to next branch -> below 4. find if there are any aspects, ours is good at. 
-
+This one I tested with threshold weight version. See the results, ours dominate MFEAs on 
+half number of tasks. But, the performance is shaking up and down, I think it's caused by
+the MFEA evaluation and kill strategy, again, we need to design our own.
 
 =================================================================== This branch stop here
 
