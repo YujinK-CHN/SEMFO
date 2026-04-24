@@ -107,6 +107,10 @@ This one I tested with threshold weight version. See the results, ours dominate 
 half number of tasks. But, the performance is shaking up and down, I think it's caused by
 the MFEA evaluation and kill strategy, again, we need to design our own.
 
+------------------------------------------------------------------
+
+
+
 =================================================================== This branch stop here
 
 Next:
@@ -117,7 +121,7 @@ the average/max population-performance per task through the generations.
 3. see if we can make the solutions converage faster. Especially on mutation.
 4. find if there are any aspects, ours is good at. 
 (like, if ours works better on very small population; higher dimension)
-
+5. csv file no longer log avg_fitness -> diversity of solution.
 
 ideas:
 I want to make the retries in mating process more meaningfull.

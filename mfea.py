@@ -51,7 +51,7 @@ def mfea(functions, config, callback=None):
   log_file = open(filename, "w", newline="")
   writer = csv.writer(log_file)
 
-  header = ["generation"] + [f"fitness_task_{i}" for i in range(K)] + ["fitness_avg"]
+  header = ["generation"] + [f"fitness_task_{i}" for i in range(K)] + ["diversity"]
   writer.writerow(header)
   ###################################################
 
@@ -122,8 +122,9 @@ def mfea(functions, config, callback=None):
 
     ########################################################
     fitness_values = [res.fun for res in results]
-    avg_fitness = sum(fitness_values) / len(fitness_values)
-    writer.writerow([t] + fitness_values + [avg_fitness])
+    genotype_div = np.mean(np.std(population, axis=0))
+    div = genotype_div / (1 + genotype_div)
+    writer.writerow([t] + fitness_values + [div])
     ########################################################
 
     desc = 'gen:{} fitness:{} message:{}'.format(t, ' '.join('{:0.6f}'.format(res.fun) for res in results), message)
