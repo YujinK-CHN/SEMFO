@@ -1,117 +1,10 @@
-SEMFO_v1 is a draft design branch where we start with.
-
-while loop through generations:
-
-    - initialize population -> N = config['pop_size'] * K to align its size with mfeaii.
-
-    - *At beginning* each agent in semfo is treated as multi-task solutions.
-
-    - skill_factor = [xN], each agent initialized with a random skill 
-
-    - evaluate fitness of each agent f = [f_{T1}, f_{T2}, ..., Number of tasks]
-      factorial_cost = np.full([N, K], np.inf)
-
-    - Dynamic weight coeficients in score_function -> w1 and w2 in 
-      (w1 x total extra skills'fitness) + (w2 x total common skills'fitness)
-      *At beginning* we focus on knowledge transfer so that we leverage the whole population.
-      *After a threshold* we assume that they used up the extra knowledge so we shift attention to common skills.
-    
-    - Career/skill threshold: after performance reach this point, we assign each agent a career/specialized skill.
-
-    # --------- sesil mating ------------------------
-    func mating_score -> helper
-    func probabilistic_choice -> helper
-    func bidirectional_selection -> get pairs (here we have limited amount of mating attempt, only loners mate).
-
-    # --------- crossover pairs as in mfea ----------
-    ...
-
-    # ----------mutate loners -----------------------
-    differentiable with relatives based on the skill_factor
-
-    # ----------performance evaluation --------------
-    use evaluation_factor, pick the best fitness for "results"
-
-====================================================================
-Top 50%? After two agents mate, we produce two offspring to replace them. 
-If the offspring's performance worse than before, we cannot retrive.
-
-Evaluation? Still consider the skill_factor? In MFEA, each agent is a specialist on one task. 
-In pure sesil, would be a generalist. Evaluate an agent on 4 tasks vs single task performance in MFEA.
-
+SEMFO_v1 is a draft design branch where we start with. Check the branch to see more details.
 ------------------------------------------------------------------ 2026-04-23 adaptive
-
-Dynamic weight
-
-Early: w1↑, encourage cross-task transfer
-Later: w2↑, focus on specialization
-
-Early: agents are generalists
-Later: agents become specialists
-
-# adaptive threshold on weight coefficients
-Using only decision-space diversity (population ∈ ℝ^{N×D}) is good, 
-but in multitask optimization you can get much better signals by combining:
-
-Genotype diversity → population (N, D)
-Phenotype / performance diversity → factorial_cost (N, K)
-
-Because two agents can be:
-very different in parameters but behave similarly.
-or similar in parameters but perform very differently.
-
-So, I did:
-genotype_div = np.mean(np.std(population, axis=0)) <---- diversity of solutions
-total_div = genotype_div (optional: + 0.5 * performance_div)
-w1 = total_div / (1 + total_div)
-w2 = 1 - w1
-I observe that w1 decrease while w2 increase through generations
-
-According to the result results 2026-04-23 adaptive, 
-which has pop=50 and still using their evaluation rules (island model),
-the performance is not good. So I want to try two things for the next:
-1. increasing mating threshold. (Tried below)
-2. manually designed weight coefficients and career threshold. (Tried below)
-3. very small population size.
-
 ------------------------------------------------------------------ 2026-04-23 dynamic weight
-
-Using diversity as threshold to switch the weight mode.
-increasing mating threshold 0.5->0.7
-monitoring the number of pairs and loners.
-
-I can see the performance getting much better, but the evaluation on some task looks weird,
-I think that's caused by the island evaluation (evaluate only based on the given skill_factor
-but our method don't use the skill_factor). **We need our own evaluation rule and MFEA needs to be
-evaluated with our rules.** high prioty <------ next branch
-
-At begining, I expect agents to be generalists because the extra skills are more extractive.
-Add one more item todo list:
-4. Kill half strategy might have better ways like kill loners. But, loners are important for
-exploration, because loners are usually more than pairs, we mutate them. (no no no, there is a leak)
-
-!!!! the average population performance per task through the generations. I want to check that the average pop performance per
-task as our standard. Then each agent is treated as a generalist, then are try to say: our 
-generalist performance is comparable with MFEA's specialist performacne. (their performance
-now become the upper bound).
-
 ------------------------------------------------------------------ 2026-04-23 threshold weight
-
-I tried: Rather than make the dynamic values to directly work on weights, this time I implement
-a dynamic threshold for that. If current diversity is higher than recent average → explore
-If lower than recent average → exploit. This is self-calibrating.
-
 ------------------------------------------------------------------ 2026-04-23 pop2 threshold weight
-
-This one I tested with threshold weight version. See the results, ours dominate MFEAs on 
-half number of tasks. But, the performance is shaking up and down, I think it's caused by
-the MFEA evaluation and kill strategy, again, we need to design our own.
-
 ------------------------------------------------------------------ 2026-04-24 pop4 threshold weight
-
-The performance shaking recovered a bit.
-
-=================================================================== This branch stop here
+================================================================== This branch stop here
 
 Next:
 1. fix the evaluation first, their island evaluation is not fair to us.
@@ -127,3 +20,19 @@ the average/max population-performance per task through the generations.
 ideas:
 I want to make the retries in mating process more meaningfull.
 Randomly switch mutation mode between differentiable and standard?
+
+SEMFO_v2 completely transfer the experimental environment from MFEA to ours.
+SEMFO_v2 standard -> adaptive threshold on solutions (population) diversity.
+repeat: 15
+pop_size: 4
+num_iter: 5000
+sbxdi: 15
+pmdi: 15
+pswap: 0.5
+dimension: 50
+rmp: 0.3
+tau: 0.5
+max_attempts: 50
+psesil: 0.5
+                  
+------------------------------------------------------------------ 2026-04-24 v2 eval checkpoint

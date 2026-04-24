@@ -2,7 +2,6 @@ from mtsoo import *
 from cea import cea
 from mfea import mfea
 from mfeaii import mfeaii
-from mfeaii_fsesil import mfeaii_fsesil
 from semfo import semfo
 from scipy.io import savemat
 
@@ -30,10 +29,6 @@ def main():
     print('[+] MFEAII - %d/%d' % (exp_id, config['repeat']))
     mfeaii(func_low_similarity, config, callback)
     
-    '''
-    print('[+] MFEAII-FSESiL - %d/%d' % (exp_id, config['repeat']))
-    mfeaii_fsesil(func_low_similarity, config, callback)
-    '''
     print('[+] SEMFO - %d/%d' % (exp_id, config['repeat']))
     semfo(func_low_similarity, config, callback)
     
