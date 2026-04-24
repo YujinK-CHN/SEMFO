@@ -76,3 +76,5 @@ Step 3 — Fill next generation:
 "popolation" is initialized like, population = np.random.rand(2 * N, D).
 First half = next generation
 Second half = still available (can reuse or overwrite later)
+
+YYYYYYYYYYYYYYEEEEEEEEEEEEEEESSSSSSSSS, we get it! Run 30.
