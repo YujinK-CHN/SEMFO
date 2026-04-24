@@ -99,10 +99,10 @@ def mfeaii(functions, config, callback=None):
 
       population[N + i, :], population[N + i + 1, :] = c1[:], c2[:]
 
-    # evaluate
-    for i in range(N, 2 * N):
-      sf = skill_factor[i]
-      factorial_cost[i, sf] = functions[sf](population[i])
+    # ------ evaluate each agent on each task ------
+    for sf in range(K):
+      for i in range(2 * N):
+        factorial_cost[i, sf] = functions[sf](population[i])
     scalar_fitness = calculate_scalar_fitness(factorial_cost)
 
     # sort
@@ -118,7 +118,7 @@ def mfeaii(functions, config, callback=None):
 
     # optimization info
     message = {'algorithm': 'mfeaii', 'rmp':round(rmp_matrix[0, 1], 1)}
-    results = get_optimization_results(t, population, factorial_cost, scalar_fitness, skill_factor, message)
+    results = get_global_optimization_results(t, population, factorial_cost, message)
     if callback:
       callback(results)
 

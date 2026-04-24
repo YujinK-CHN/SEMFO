@@ -134,3 +134,27 @@ def get_best_individual(population, factorial_cost, scalar_fitness, skill_factor
   x = subpop[idx]
   fun = sub_factorial_cost[idx, sf]
   return x, fun
+
+def get_pop_average_performance(factorial_cost, k):
+    """
+    Args:
+        factorial_cost: (N, K) array (lower is better)
+        k: int, task index
+
+    Returns:
+        x: index of best individual (argmin)
+        min_val: minimum cost
+        max_val: maximum cost
+        avg_val: average cost
+    """
+    task_costs = factorial_cost[:, k]
+
+    # Best individual index
+    best_idx = np.argmin(task_costs)
+
+    # Stats
+    min_val = task_costs[best_idx]
+    max_val = np.max(task_costs)
+    avg_val = np.mean(task_costs)
+
+    return best_idx, min_val, max_val, avg_val

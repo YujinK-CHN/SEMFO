@@ -4,35 +4,6 @@ import os
 import random
 import string
 import numpy as np
-
-
-
-def get_optimization_results(t, population, factorial_cost, scalar_fitness, skill_factor, message):
-    K = factorial_cost.shape[1]
-    N = len(population) // 2
-    results = []
-
-    for k in range(K):
-        result = OptimizeResult()
-
-        idx = np.where(skill_factor == k)[0]
-
-        if len(idx) == 0:
-            # fallback: global best on task k
-            best_idx = np.argmin(factorial_cost[:, k])
-        else:
-            # ✅ use task-specific performance
-            best_idx = idx[np.argmin(factorial_cost[idx, k])]
-
-        result.x = population[best_idx]
-        result.fun = factorial_cost[best_idx, k]
-        result.message = message
-        result.nit = t
-        result.nfev = (t + 1) * N
-
-        results.append(result)
-
-    return results
  
 ###################### Mating Matrix #####################
 
@@ -217,7 +188,11 @@ def semfo(functions, config, callback=None):
     log_file = open(filename, "w", newline="")
     writer = csv.writer(log_file)
 
-    header = ["generation"] + [f"fitness_task_{i}" for i in range(K)] + ["diversity"]
+    header = ["generation"] \
+                + [f"fitness_task_{i}" for i in range(K)] \
+                + [f"min_fitness_task_{i}" for i in range(K)] \
+                + [f"max_fitness_task_{i}" for i in range(K)] \
+                + ["diversity"]
     writer.writerow(header)
     ###################################################
 
@@ -256,9 +231,8 @@ def semfo(functions, config, callback=None):
         else:
             w1 = 0.1
             w2 = 0.9
-        print(threshold)
-        print(w1)
-        print(w2)
+        #print(w1)
+        #print(w2)
         pairs, loners = mate_with_population_info(
                                             N,
                                             factorial_cost, 
@@ -285,10 +259,12 @@ def semfo(functions, config, callback=None):
             c = mutate(p, pmdi)
             population[index+k, :] = c[:]
 
-        # evaluate
-        for i in range(N, 2 * N):
-            sf = skill_factor[i]
-            factorial_cost[i, sf] = functions[sf](population[i])
+        ####################### SEMFO evaluation ####################### 
+
+        # ------ evaluate each agent on each task ------
+        for sf in range(K):
+            for i in range(2 * N):
+                factorial_cost[i, sf] = functions[sf](population[i])
         scalar_fitness = calculate_scalar_fitness(factorial_cost)
 
         # sort
@@ -301,14 +277,18 @@ def semfo(functions, config, callback=None):
         scalar_fitness = scalar_fitness[sort_index]
 
         # optimization info
-        message = {'algorithm': 'semfo', 'rmp':round(rmp_matrix[0, 1], 1)}
-        results = get_optimization_results(t, population, factorial_cost, scalar_fitness, skill_factor, message)
+        message = {'algorithm': 'semfo', 'div: ':div}
+        results = get_global_optimization_results(t, population, factorial_cost, message)
         if callback:
             callback(results)
+            
+        ####################### SEMFO evaluation #######################
         ''''''
         ########################################################
         fitness_values = [res.fun for res in results]
-        writer.writerow([t] + fitness_values + [div])
+        min_values = [res.min for res in results]
+        max_values = [res.max for res in results]
+        writer.writerow([t] + fitness_values + min_values + max_values + [div])
         ########################################################
         
         desc = 'gen:{} fitness:{} message:{}'.format(t, ' '.join('{:0.6f}'.format(res.fun) for res in results), message)
