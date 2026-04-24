@@ -240,8 +240,8 @@ def semfo(functions, config, callback=None):
                                             weight_extra=w1, 
                                             weight_common=w2,
                                             max_attempts=max_attempts)
-        print(len(pairs))
-        print(len(loners))
+        #print(len(pairs))
+        #print(len(loners))
 
         # ---- pairs (crossover) ----
         index = 0

@@ -78,11 +78,13 @@ def cea(functions, config, callback=None):
       skill_factor[N + i] = sf1
       skill_factor[N + i + 1] = sf1
 
-    # ------ evaluate each agent on each task ------
-    for sf in range(K):
-      for i in range(2 * N):
-        factorial_cost[i, sf] = functions[sf](population[i])
+    ''''''
+    # evaluate - MFEA origin
+    for i in range(N, 2 * N):
+      sf = skill_factor[i]
+      factorial_cost[i, sf] = functions[sf](population[i])
     scalar_fitness = calculate_scalar_fitness(factorial_cost)
+    
 
     # sort
     sort_index     = np.argsort(scalar_fitness)[::-1]
@@ -95,8 +97,13 @@ def cea(functions, config, callback=None):
     c2 = population[np.where(skill_factor == 1)][0]
 
     # optimization info
+    # ------ evaluate each agent on each task ------
+    eval_factorial_cost = np.full([2 * N, K], np.inf)
+    for sf in range(K):
+      for i in range(2 * N):
+        eval_factorial_cost[i, sf] = functions[sf](population[i])
     message = {'algorithm': 'cea'}
-    results = get_global_optimization_results(t, population, factorial_cost, message)
+    results = get_global_optimization_results(t, population, eval_factorial_cost, message)
     if callback:
       callback(results)
     
@@ -104,7 +111,9 @@ def cea(functions, config, callback=None):
     fitness_values = [res.fun for res in results]
     genotype_div = np.mean(np.std(population, axis=0))
     div = genotype_div / (1 + genotype_div)
-    writer.writerow([t] + fitness_values + [div])
+    min_values = [res.min for res in results]
+    max_values = [res.max for res in results]
+    writer.writerow([t] + fitness_values + min_values + max_values + [div])
     ########################################################
 
     desc = 'gen:{} fitness:{} message:{}'.format(t, ' '.join('{:0.6f}'.format(res.fun) for res in results), message)
