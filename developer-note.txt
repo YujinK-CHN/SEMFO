@@ -86,7 +86,7 @@ evaluate on best individual per task.
 We can directly plot min, using data in 2026-04-24 v2 eval checkpoint.
 Our method, as before, get the best performance on half tasks.
 
------------------------------------------------------------------- 2026-04-25 v2 specialist mode
+------------------------------------------------------------------ 2026-04-25 v2 window mode switch 
 
 "3. tune div window size. We observe that, after the diversity converage (means knowledge transfer
    reached its limitation), the algorithm switch to specialist but frequencily jump back to
@@ -114,17 +114,16 @@ Potential: 1) semfo_DlargerT_50; 2) semfo_DlargerT_100; 3) semfo_DsmallerT_10
 
 ------------------------------------------------------------------ 2026-04-25 v3 designed modes
 
-
-
 Stop here, experiment in a new branch.
 
 ==================================================================
 
 This branch end here. The next stage/branch "hyperparameter" tunning:
-1. tune pop size 2,4,8,16,32, each algorithm a separate results folder.
-2. tune tau (mating threshold)
-3. tune div window size. We observe that, after the diversity converage (means knowledge transfer
+1. differetiable mutation.
+2. tune pop size 2,4,8,16,32, each algorithm a separate results folder.
+3. tune tau (mating threshold)
+4. tune div window size. We observe that, after the diversity converage (means knowledge transfer
    reached its limitation), the algorithm switch to specialist but frequencily jump back to
    generalist mode because the diversity increase again for each specific task. That's not
    good. <------- one more experiment, add a mode trigger to avoid switching back
-4. func_high_similarity
+5. func_high_similarity
