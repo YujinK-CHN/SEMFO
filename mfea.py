@@ -51,7 +51,11 @@ def mfea(functions, config, callback=None):
   log_file = open(filename, "w", newline="")
   writer = csv.writer(log_file)
 
-  header = ["generation"] + [f"fitness_task_{i}" for i in range(K)] + ["diversity"]
+  header = ["generation"] \
+                + [f"fitness_task_{i}" for i in range(K)] \
+                + [f"min_fitness_task_{i}" for i in range(K)] \
+                + [f"max_fitness_task_{i}" for i in range(K)] \
+                + ["diversity"]
   writer.writerow(header)
   ###################################################
 
@@ -112,8 +116,8 @@ def mfea(functions, config, callback=None):
     factorial_cost = factorial_cost[sort_index]
     scalar_fitness = scalar_fitness[sort_index]
 
-    #c1 = population[np.where(skill_factor == 0)][0]
-    #c2 = population[np.where(skill_factor == 1)][0]
+    c1 = population[np.where(skill_factor == 0)][0]
+    c2 = population[np.where(skill_factor == 1)][0]
 
     # optimization info
     # ------ evaluate each agent on each task ------

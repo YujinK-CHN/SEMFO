@@ -48,7 +48,11 @@ def mfeaii(functions, config, callback=None):
   log_file = open(filename, "w", newline="")
   writer = csv.writer(log_file)
 
-  header = ["generation"] + [f"fitness_task_{i}" for i in range(K)] + ["diversity"]
+  header = ["generation"] \
+                + [f"fitness_task_{i}" for i in range(K)] \
+                + [f"min_fitness_task_{i}" for i in range(K)] \
+                + [f"max_fitness_task_{i}" for i in range(K)] \
+                + ["diversity"]
   writer.writerow(header)
   ###################################################
 
