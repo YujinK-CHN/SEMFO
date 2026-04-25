@@ -255,7 +255,7 @@ def semfo(functions, config, callback=None):
         if len(div_history) > window:
             div_history.pop(0)
         threshold = np.mean(div_history)
-        mode = "generalist" # <--------- common out this line for non-retrival mode switch.
+        #mode = "generalist" # <--------- common out this line for non-retrival mode switch.
         if div > threshold:
             mode = "specialist"
         if mode=="specialist":
@@ -264,8 +264,8 @@ def semfo(functions, config, callback=None):
         else:
             w1 = 0.9
             w2 = 0.1
-        #print(w1)
-        #print(w2)
+        print(w1)
+        print(w2)
         pairs, loners = mate_with_population_info(
                                             N,
                                             factorial_cost, 
