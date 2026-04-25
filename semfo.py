@@ -196,7 +196,6 @@ def semfo(functions, config, callback=None):
     pmdi  = config['pmdi']
     pswap = config['pswap']
     tau = config['tau']
-    window = config['window']
     max_attempts = config['max_attempts']
 
     # initialize
@@ -233,7 +232,6 @@ def semfo(functions, config, callback=None):
     ###################################################
 
     # evolve
-    mode = "generalist"
     div_history = []
     iterator = trange(T)
     for t in iterator:
@@ -252,18 +250,22 @@ def semfo(functions, config, callback=None):
         '''
         div = genotype_div / (1 + genotype_div)
         div_history.append(div)
+        window = 100
         if len(div_history) > window:
             div_history.pop(0)
         threshold = np.mean(div_history)
-        #mode = "generalist" # <--------- common out this line for non-retrival mode switch.
+        
         if div > threshold:
-            mode = "specialist"
-        if mode=="specialist":
-            w1 = 0.1
-            w2 = 0.9
+            mode = "generalist"
         else:
+            mode = "specialist"
+
+        if mode == "generalist":
             w1 = 0.9
             w2 = 0.1
+        else:
+            w1 = 0.1
+            w2 = 0.9
         print(w1)
         print(w2)
         pairs, loners = mate_with_population_info(

@@ -7,6 +7,6 @@ pswap: 0.5
 dimension: 50
 rmp: 0.3
 tau: 0.5
-window: 20
+window: 5
 max_attempts: 50
 psesil: 0.5

@@ -86,7 +86,7 @@ evaluate on best individual per task.
 We can directly plot min, using data in 2026-04-24 v2 eval checkpoint.
 Our method, as before, get the best performance on half tasks.
 
------------------------------------------------------------------- 2026-04-25 v3 specialist mode
+------------------------------------------------------------------ 2026-04-25 v2 specialist mode
 
 "3. tune div window size. We observe that, after the diversity converage (means knowledge transfer
    reached its limitation), the algorithm switch to specialist but frequencily jump back to
@@ -98,11 +98,23 @@ Now after the diversity lower than the history averaged threshold,
 assuming not the knowledge transfer are almost finish (good enough).
 Then, switch to specialist mode without retrival. 
 
-With window size=5, early switch problem.
+With window size=5, early switch problem. NO NO NO, here:
+At the beginning when I looked at the diversity graph,
+I assumed that the population will initial work on generalist mode to share knowledge,
+then as the div converage (almost stop reducing) switch to specialist mode, 
+then face the jumping problem. BUT, the actual situation is that:
+the population started mainly as a specialist, and sometimes look for extra skills, the
+switch frequency is actually good. 
+Wait, diversity > average before -> prefer extra skills. But it should be a specialist...
+
+I might make mistake that it should use diversity < average before (when div reducing,
+focus on knowledge transfer) but it's also make sense. I tried <, the performance doesn't 
+change. Try < and >, each with [5, 50, 100] window size.
+
+Stop here, experiment in a new branch.
 
 ==================================================================
 
-We get SEMFO_v3 from the last experiment here. Hopefully this will be the final version.
 This branch end here. The next stage/branch "hyperparameter" tunning:
 1. tune pop size 2,4,8,16,32, each algorithm a separate results folder.
 2. tune tau (mating threshold)
