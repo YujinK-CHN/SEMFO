@@ -82,4 +82,25 @@ Our method dominates! Tonight run 30.
 
 ------------------------------------------------------------------ 2026-04-25 eval best individual
 
-evaluate on best individual per task.
+evaluate on best individual per task. We can just plot min!
+
+------------------------------------------------------------------ 2026-04-25 specialist mode
+
+"3. tune div window size. We observe that, after the diversity converage (means knowledge transfer
+   reached its limitation), the algorithm switch to specialist but frequencily jump back to
+   generalist mode because the diversity increase again for each specific task. That's not
+   good. <------- one more experiment, add a mode trigger to avoid switching back"
+
+Change: 
+Now after the diversity lower than the history averaged threshold, 
+assuming not the knowledge transfer are almost finish (good enough).
+Then, switch to specialist mode without retrival. 
+
+==================================================================
+This branch end here. The next stage/branch "hyperparameter" tunning:
+1. tune pop size 2,4,8,16,32, each algorithm a separate results folder.
+2. tune tau (mating threshold)
+3. tune div window size. We observe that, after the diversity converage (means knowledge transfer
+   reached its limitation), the algorithm switch to specialist but frequencily jump back to
+   generalist mode because the diversity increase again for each specific task. That's not
+   good. <------- one more experiment, add a mode trigger to avoid switching back
