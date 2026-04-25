@@ -77,4 +77,9 @@ Step 3 — Fill next generation:
 First half = next generation
 Second half = still available (can reuse or overwrite later)
 
-YYYYYYYYYYYYYYEEEEEEEEEEEEEEESSSSSSSSS, we get it! Run 30.
+GOOD NEWS: For small population size, average population performance of each task
+Our method dominates! Tonight run 30.
+
+------------------------------------------------------------------ 2026-04-25 eval best individual
+
+evaluate on best individual per task.

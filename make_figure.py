@@ -47,7 +47,6 @@ def plot_results(base_dir, column, mode=None, shade=None):
             all_runs = np.log10(all_runs + eps)
 
         mean_curve = np.mean(all_runs, axis=0)
-        print(all_runs[1])
         x = np.arange(len(mean_curve))
 
         plt.plot(x, mean_curve, label=algo)
@@ -116,16 +115,16 @@ if __name__ == "__main__":
 
     #column = input("Enter column name (e.g., fitness_avg): ")
     column = "fitness_task_0"
-    plot_results(base_dir, column, mode=None, shade="variance")
+    plot_results(base_dir, column, mode="log", shade="variance")
     column = "fitness_task_1"
-    plot_results(base_dir, column, mode=None, shade="variance")
+    plot_results(base_dir, column, mode="log", shade="variance")
     column = "fitness_task_2"
-    plot_results(base_dir, column, mode=None, shade="variance")
+    plot_results(base_dir, column, mode="log", shade="variance")
     column = "fitness_task_3"
-    plot_results(base_dir, column, mode=None, shade="variance")
+    plot_results(base_dir, column, mode="log", shade="variance")
     column = "fitness_task_4"
-    plot_results(base_dir, column, mode=None, shade="variance")
+    plot_results(base_dir, column, mode="log", shade="variance")
     column = "fitness_task_5"
-    plot_results(base_dir, column, mode=None, shade="variance")
+    plot_results(base_dir, column, mode="log", shade="variance")
     column = "diversity"
     plot_results(base_dir, column, shade="variance")
