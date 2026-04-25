@@ -98,6 +98,8 @@ Now after the diversity lower than the history averaged threshold,
 assuming not the knowledge transfer are almost finish (good enough).
 Then, switch to specialist mode without retrival. 
 
+With window size=5, early switch problem.
+
 ==================================================================
 
 We get SEMFO_v3 from the last experiment here. Hopefully this will be the final version.

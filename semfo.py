@@ -196,6 +196,7 @@ def semfo(functions, config, callback=None):
     pmdi  = config['pmdi']
     pswap = config['pswap']
     tau = config['tau']
+    window = config['window']
     max_attempts = config['max_attempts']
 
     # initialize
@@ -251,7 +252,6 @@ def semfo(functions, config, callback=None):
         '''
         div = genotype_div / (1 + genotype_div)
         div_history.append(div)
-        window = 5
         if len(div_history) > window:
             div_history.pop(0)
         threshold = np.mean(div_history)
@@ -317,5 +317,5 @@ def semfo(functions, config, callback=None):
         writer.writerow([t] + fitness_values + min_values + max_values + [div])
         ########################################################
         
-        desc = 'gen:{} fitness:{} message:{}'.format(t, ' '.join('{:0.6f}'.format(res.fun) for res in results), message)
+        desc = 'gen:{} fitness:{} message:{}'.format(t, ' '.join('{:0.6f}'.format(res.min) for res in results), message)
         iterator.set_description(desc)
