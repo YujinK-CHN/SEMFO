@@ -108,8 +108,13 @@ switch frequency is actually good.
 Wait, diversity > average before -> prefer extra skills. But it should be a specialist...
 
 I might make mistake that it should use diversity < average before (when div reducing,
-focus on knowledge transfer) but it's also make sense. I tried <, the performance doesn't 
-change. Try < and >, each with [5, 50, 100] window size.
+focus on knowledge transfer) but it's also make sense. Try < and >, each with [5, 50, 100] window size.
+
+Potential: 1) semfo_DlargerT_50; 2) semfo_DlargerT_100; 3) semfo_DsmallerT_10
+
+------------------------------------------------------------------ 2026-04-25 v3 designed modes
+
+
 
 Stop here, experiment in a new branch.
 

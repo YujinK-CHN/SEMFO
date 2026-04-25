@@ -266,8 +266,8 @@ def semfo(functions, config, callback=None):
         else:
             w1 = 0.1
             w2 = 0.9
-        print(w1)
-        print(w2)
+        #print(w1)
+        #print(w2)
         pairs, loners = mate_with_population_info(
                                             N,
                                             factorial_cost, 
