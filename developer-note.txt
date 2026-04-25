@@ -82,7 +82,8 @@ Our method dominates! Tonight run 30.
 
 ------------------------------------------------------------------ 2026-04-25 eval best individual
 
-evaluate on best individual per task. We can just plot min!
+evaluate on best individual per task. 
+We can directly plot min, using data in 2026-04-24 v2 eval checkpoint.
 
 ------------------------------------------------------------------ 2026-04-25 specialist mode
 

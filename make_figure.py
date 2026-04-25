@@ -114,17 +114,17 @@ if __name__ == "__main__":
     base_dir = "outputs/results/CIMS_CILS_NIMS"  # root folder
 
     #column = input("Enter column name (e.g., fitness_avg): ")
-    column = "fitness_task_0"
+    column = "min_fitness_task_0"
     plot_results(base_dir, column, mode="log", shade="variance")
-    column = "fitness_task_1"
+    column = "min_fitness_task_1"
     plot_results(base_dir, column, mode="log", shade="variance")
-    column = "fitness_task_2"
+    column = "min_fitness_task_2"
     plot_results(base_dir, column, mode="log", shade="variance")
-    column = "fitness_task_3"
+    column = "min_fitness_task_3"
     plot_results(base_dir, column, mode="log", shade="variance")
-    column = "fitness_task_4"
+    column = "min_fitness_task_4"
     plot_results(base_dir, column, mode="log", shade="variance")
-    column = "fitness_task_5"
+    column = "min_fitness_task_5"
     plot_results(base_dir, column, mode="log", shade="variance")
     column = "diversity"
     plot_results(base_dir, column, shade="variance")
