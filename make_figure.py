@@ -2,30 +2,6 @@ import os
 import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
-
-def normalize_curve(curve, mode="minmax"):
-    curve = np.array(curve, dtype=float)
-
-    if mode == "minmax":
-        min_v = np.min(curve)
-        max_v = np.max(curve)
-
-        if max_v - min_v == 0:
-            return np.zeros_like(curve)
-
-        return (curve - min_v) / (max_v - min_v)
-
-    elif mode == "zscore":
-        mean = np.mean(curve)
-        std = np.std(curve)
-
-        if std == 0:
-            return np.zeros_like(curve)
-
-        return (curve - mean) / std
-
-    else:
-        raise ValueError("Unknown normalization mode")
     
 def load_algorithm_data(algo_path, column):
     all_runs = []
@@ -43,17 +19,14 @@ def load_algorithm_data(algo_path, column):
     if not all_runs:
         return None
 
-    # make all runs same length (cut to shortest)
+    # make all runs same length
     min_len = min(len(run) for run in all_runs)
-    all_runs = [run[:min_len] for run in all_runs]
+    all_runs = np.array([run[:min_len] for run in all_runs])
 
-    # average across runs
-    avg = sum(all_runs) / len(all_runs)
-
-    return avg
+    return all_runs
 
 
-def plot_results(base_dir, column):
+def plot_results(base_dir, column, mode=None, shade=None):
     plt.figure()
 
     for algo in os.listdir(base_dir):
@@ -62,20 +35,76 @@ def plot_results(base_dir, column):
         if not os.path.isdir(algo_path):
             continue
 
-        avg_curve = load_algorithm_data(algo_path, column)
-        #avg_curve = normalize_curve(load_algorithm_data(algo_path, column), mode="zscore")
+        all_runs = load_algorithm_data(algo_path, column)
 
-        if avg_curve is None:
+        if all_runs is None:
             print(f"[WARNING] {algo} missing column: {column}")
             continue
 
-        plt.plot(avg_curve, label=algo)
+        # ===== APPLY LOG MODE =====
+        if mode == "log":
+            eps = 1e-12
+            all_runs = np.log10(all_runs + eps)
+
+        mean_curve = np.mean(all_runs, axis=0)
+        print(all_runs[1])
+        x = np.arange(len(mean_curve))
+
+        plt.plot(x, mean_curve, label=algo)
+
+        # ===== SHADING OPTIONS =====
+        if shade == "variance":
+            std_curve = np.std(all_runs, axis=0)
+            lower = mean_curve - std_curve
+            upper = mean_curve + std_curve
+
+            plt.fill_between(x, lower, upper, alpha=0.2)
+
+        elif shade == "min_max_generation":
+            min_runs = []
+            max_runs = []
+
+            min_col = f"min_{column}"
+            max_col = f"max_{column}"
+
+            for file in os.listdir(algo_path):
+                if file.endswith(".csv"):
+                    df = pd.read_csv(os.path.join(algo_path, file))
+
+                    if min_col in df.columns and max_col in df.columns:
+                        min_runs.append(df[min_col].values)
+                        max_runs.append(df[max_col].values)
+
+            if min_runs and max_runs:
+                min_len = min(len(r) for r in min_runs)
+                min_runs = np.array([r[:min_len] for r in min_runs])
+                max_runs = np.array([r[:min_len] for r in max_runs])
+
+                # ===== APPLY LOG MODE HERE TOO =====
+                if mode == "log":
+                    eps = 1e-12
+                    min_runs = np.log10(min_runs + eps)
+                    max_runs = np.log10(max_runs + eps)
+
+                avg_min = np.mean(min_runs, axis=0)
+                avg_max = np.mean(max_runs, axis=0)
+
+                x_shade = np.arange(len(avg_min))
+
+                plt.fill_between(x_shade, avg_min, avg_max, alpha=0.2)
 
     plt.xlabel("Generation")
-    plt.ylabel(f"log(fitness)")
-    #plt.yscale("log")
-    plt.yscale("symlog", linthresh=1e-6)
-    plt.title(f"Comparison")
+
+    if mode == "log":
+        plt.ylabel("log10(Cost)")
+    else:
+        plt.ylabel("Cost")
+
+    # ===== FIX SCALE USAGE =====
+    if mode == "log":
+        plt.yscale("linear")   
+
+    plt.title(column)
     plt.legend()
     plt.grid(True)
     plt.tight_layout()
@@ -87,16 +116,16 @@ if __name__ == "__main__":
 
     #column = input("Enter column name (e.g., fitness_avg): ")
     column = "fitness_task_0"
-    plot_results(base_dir, column)
+    plot_results(base_dir, column, mode=None, shade="variance")
     column = "fitness_task_1"
-    plot_results(base_dir, column)
+    plot_results(base_dir, column, mode=None, shade="variance")
     column = "fitness_task_2"
-    plot_results(base_dir, column)
+    plot_results(base_dir, column, mode=None, shade="variance")
     column = "fitness_task_3"
-    plot_results(base_dir, column)
+    plot_results(base_dir, column, mode=None, shade="variance")
     column = "fitness_task_4"
-    plot_results(base_dir, column)
+    plot_results(base_dir, column, mode=None, shade="variance")
     column = "fitness_task_5"
-    plot_results(base_dir, column)
+    plot_results(base_dir, column, mode=None, shade="variance")
     column = "diversity"
-    plot_results(base_dir, column)
+    plot_results(base_dir, column, shade="variance")
