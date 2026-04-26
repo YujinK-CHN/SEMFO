@@ -53,6 +53,10 @@ Changes:
 4. if generalist->mutate(), if specialist->differ_mutation. Because differ_mutation prevents diversity
    reduce to very low. mutate() has better exploration.
 
+**differ_mutation abandoned:
+ABANDON: 1. poor performance. 2. I check population averaged performance on each task, 
+it breaks generalization 
+
 ------------------------------------------------------------------ 2026-04-25 v4 loner mating
 
 "I think differ_mutation works like a implicit, directed crossover operation. 
@@ -64,4 +68,22 @@ and force you to mate with the one I choose (but you can still select in a range
 I want some more randomness than the way we used for survival. Original (best_rank + 0.3*mean_rand), the
 best_rank doesn't matter which task. Now I collect K agents which has highest 
 (best_task_rank + 0.3*mean_rank), a loner can randomly choose from them, to crossover.
+**NO, we don't have skill_factor, we don't assign any specific task to an agent.
+
+PROBLEM, not just here:
+Skill imbalance, how can we garanutee the effort on each task? 
+Rank can solve this but I'm not sure how good -> new individual will be easier to get better rank
+on population-level weakly performed tasks, then "best_rank" factor will take better care of this individual
+on crossover. That why our method can still win half number of task with best individual evaluation.
+
+Idea and changes:
+1. use MFEAII's mutation.
+2. randomly select one of the two offspring.
+
+
+
+The multi-factor knowledge transfer here is performed by common, sharable parameters 
+in different tasks' solution. Therefore, it's doesn't matter if the operations keep optimizing 
+the non-shared parameters of different task. 
+CI+LS: Ackley and Schwefel. NI+MS: Griewank. This three tasks could be very different than the others.
 

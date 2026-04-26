@@ -364,10 +364,7 @@ def semfo(functions, config, callback=None):
 
         for k, i in enumerate(loners):
             p = population[i]
-            if specialize_count < specialize_trigger:
-                c = mutate(p, pmdi)
-            else:
-                c = differ_mutation(p, population, factorial_cost)
+            c = mutate(p, pmdi)
             population[index+k, :] = c[:]
 
         ####################### SEMFO evaluation ####################### 
