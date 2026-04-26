@@ -283,6 +283,7 @@ def semfo(functions, config, callback=None):
 
     # evolve
     div_history = []
+    specialize_count = 0
     iterator = trange(T)
     for t in iterator:
         
@@ -307,19 +308,34 @@ def semfo(functions, config, callback=None):
         threshold = np.mean(div_history)
         '''
         threshold = 0.07 # <------- assume we know where the diversity converages.
+        '''
         if div > threshold:
             mode = "generalist"
         else:
             mode = "specialist"
-
+        '''
+        if div < threshold:
+            specialize_count += 1
+        '''
         if mode == "generalist":
             w1 = 0.9
             w2 = 0.1
         else:
             w1 = 0.1
             w2 = 0.9
-        #print(w1)
-        #print(w2)
+        '''
+        specialize_trigger = 50
+        if specialize_count < specialize_trigger:
+            # being generalist
+            w1 = 0.9
+            w2 = 0.1
+        else:
+            # being specialist
+            w1 = 0.1
+            w2 = 0.9
+        print(w1)
+        print(w2)
+
         pairs, loners = mate_with_population_info(
                                             N,
                                             factorial_cost, 

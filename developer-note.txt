@@ -44,6 +44,12 @@ don't have loner so no need to worry about any disturbance. Note: I think differ
 a implicit, directed crossover operation. **How about we just crossover the loners with the best?
 Add one more experiment.
 
+Changes:
+1. Whenever diversity > threshold, agents are generalist and focus on knowledge transfer.
+2. At the converage point, we want to make sure knowledge transfer to be likely finish,
+   we count on the number of time it switch to specialist mode (specialize_count)  
+3. Given a integer, specialize_trigger, if specialize_count > specialize_trigger:
+   switch specialist with no retrive.
 
 ------------------------------------------------------------------ 2026-04-25 v4 loner mating
 
@@ -56,3 +62,4 @@ and force you to mate with the one I choose (but you can still select in a range
 I want some more randomness than the way we used for survival. Original (best_rank + 0.3*mean_rand), the
 best_rank doesn't matter which task. Now I collect K agents which has highest 
 (best_task_rank + 0.3*mean_rank), a loner can randomly choose from them, to crossover.
+
