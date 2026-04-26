@@ -55,7 +55,7 @@ Changes:
 
 **differ_mutation abandoned:
 ABANDON: 1. poor performance. 2. I check population averaged performance on each task, 
-it breaks generalization 
+it breaks generalization.
 
 ------------------------------------------------------------------ 2026-04-25 v4 loner mating
 
