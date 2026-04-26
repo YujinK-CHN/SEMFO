@@ -5,55 +5,63 @@ import random
 import string
 import numpy as np
 
-def differ_mutation(x_i, population, factorial_cost,
-                   F_cr=0.8, F_xc=0.2):
+def semfo_loner_mutate(x_i, population, factorial_cost, sbxdi, pswap, pmdi):
     """
-    Differentiable-style mutation using soft ranking:
+    SEMFO loner mutation (corrected):
 
-    v = x_i 
-        + F_cr * (x_soft_best - x_i)
-        + F_xc * (x_r2 - x_r3)
+    1. For each task k:
+       - compute score_{i,k} = rank_{i,k} + 0.3 * mean_rank_i
+       - pick best agent for that task based on this score
+    2. Collect K agents → mating_range
+    3. Uniformly sample one agent
+    4. Perform mutation
     """
 
     total_N, K = factorial_cost.shape
 
     # -------------------------
-    # rank-based utility (smooth, differentiable-friendly)
+    # rank computation
     # -------------------------
     ranks = np.argsort(np.argsort(factorial_cost, axis=0), axis=0) + 1
-    best_rank = np.min(ranks, axis=1)
     mean_rank = np.mean(ranks, axis=1)
 
-    score = best_rank + 0.3 * mean_rank
+    # -------------------------
+    # build mating_range (K agents via score per task)
+    # -------------------------
+    mating_range = []
 
-    # -------------------------
-    # convert to soft weights (important)
-    # -------------------------
-    weights = np.exp(-score)
-    weights /= (weights.sum() + 1e-12)
+    for k in range(K):
+        # compute score for ALL agents on task k
+        score_k = ranks[:, k] + 0.3 * mean_rank
 
-    # -------------------------
-    # SOFT BEST (key idea)
-    # -------------------------
-    x_soft_best = np.sum(population * weights[:, None], axis=0)
+        # pick best agent under this score
+        best_agent_idx = np.argmin(score_k)
 
+        mating_range.append(best_agent_idx)
+
+    #print(mating_range)
     # -------------------------
-    # random individuals (exploration)
+    # uniformly pick one
     # -------------------------
-    r = np.random.choice(total_N, 3, replace=False)
-    x_r2 = population[r[1]]
-    x_r3 = population[r[2]]
+    mating_ids = list(set(mating_range)) # remove duplication for diversity.
+    selected_id = np.random.choice(mating_ids)
+    x_j = population[selected_id]
 
     # -------------------------
     # mutation
     # -------------------------
-    v = (
-        x_i
-        + F_cr * (x_soft_best - x_i)
-        + F_xc * (x_r2 - x_r3)
-    )
+    c1, c2 = sbx_crossover(x_i, x_j, sbxdi)
+    c1 = mutate(c1, pmdi)
+    c2 = mutate(c2, pmdi)
+    c1, c2 = variable_swap(c1, c2, pswap)
 
-    return np.clip(v, 0.0, 1.0)
+    # -------------------------
+    # randomly select one from c1 and c2
+    # -------------------------
+    if np.random.rand() < 0.5:
+        return c1
+    else:
+        return c2
 
 ##################### SEMFO survival #####################
 
@@ -364,7 +372,8 @@ def semfo(functions, config, callback=None):
 
         for k, i in enumerate(loners):
             p = population[i]
-            c = mutate(p, pmdi)
+            # c = mutate(p, pmdi)
+            c = semfo_loner_mutate(p, population, factorial_cost, sbxdi, pswap, pmdi)
             population[index+k, :] = c[:]
 
         ####################### SEMFO evaluation ####################### 

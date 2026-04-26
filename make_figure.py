@@ -141,6 +141,6 @@ if __name__ == "__main__":
     column = "fitness_task_5"
     plot_results(base_dir, column, mode="log", shade="variance")
     '''
-    
+
     column = "diversity"
     plot_results(base_dir, column, shade="variance")
