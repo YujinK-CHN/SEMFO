@@ -31,3 +31,17 @@ previous results), test:
 2. specialist then generalist "if div < threshold"
 
 ------------------------------------------------------------------ 2026-04-25 v3 differentiable
+
+Differentiable-style mutation using soft ranking:
+    v = x_i 
+        + F_cr * (x_soft_best - x_i)
+        + F_xc * (x_r2 - x_r3)
+
+The essential differentiable signal:
+Use the rank-based score as a continuous proxy for quality
+Use it to build a soft “best” direction (instead of discrete elite picking)
+
+Rank-based evaluation (same as survival)
+1. Multi-task aggregation (best_rank + mean_rank)
+2. Converted into soft weights
+3. Built a continuous direction (x_soft_best)

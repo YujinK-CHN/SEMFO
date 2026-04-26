@@ -5,6 +5,56 @@ import random
 import string
 import numpy as np
 
+def differ_mutation(x_i, population, factorial_cost,
+                   F_cr=0.8, F_xc=0.2):
+    """
+    Differentiable-style mutation using soft ranking:
+
+    v = x_i 
+        + F_cr * (x_soft_best - x_i)
+        + F_xc * (x_r2 - x_r3)
+    """
+
+    total_N, K = factorial_cost.shape
+
+    # -------------------------
+    # rank-based utility (smooth, differentiable-friendly)
+    # -------------------------
+    ranks = np.argsort(np.argsort(factorial_cost, axis=0), axis=0) + 1
+    best_rank = np.min(ranks, axis=1)
+    mean_rank = np.mean(ranks, axis=1)
+
+    score = best_rank + 0.3 * mean_rank
+
+    # -------------------------
+    # convert to soft weights (important)
+    # -------------------------
+    weights = np.exp(-score)
+    weights /= (weights.sum() + 1e-12)
+
+    # -------------------------
+    # SOFT BEST (key idea)
+    # -------------------------
+    x_soft_best = np.sum(population * weights[:, None], axis=0)
+
+    # -------------------------
+    # random individuals (exploration)
+    # -------------------------
+    r = np.random.choice(total_N, 3, replace=False)
+    x_r2 = population[r[1]]
+    x_r3 = population[r[2]]
+
+    # -------------------------
+    # mutation
+    # -------------------------
+    v = (
+        x_i
+        + F_cr * (x_soft_best - x_i)
+        + F_xc * (x_r2 - x_r3)
+    )
+
+    return np.clip(v, 0.0, 1.0)
+
 ##################### SEMFO survival #####################
 
 # Min-rank with soft backup
@@ -268,8 +318,8 @@ def semfo(functions, config, callback=None):
         else:
             w1 = 0.1
             w2 = 0.9
-        print(w1)
-        print(w2)
+        #print(w1)
+        #print(w2)
         pairs, loners = mate_with_population_info(
                                             N,
                                             factorial_cost, 
