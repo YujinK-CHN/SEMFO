@@ -29,7 +29,7 @@ SEMFO_v3, making conformation on threshold design and mutation. Then, "hyperpara
 
 SEMFO_v4 based on v3, experiment on non-retrival mode switch.
 
------------------------------------------------------------------- 2026-04-25 v4 mode non-retrival
+------------------------------------------------------------------ 2026-04-26 v4 mode non-retrival
 
 In SEMFO_v3, we test with the designed modes switch on a human-observed threshold value, the population
 finish generalization/knowledge transfer to achieve a good enough general performance on each task, then
@@ -58,7 +58,7 @@ ABANDON: 1. poor performance. 2. I check population averaged performance on each
 it breaks generalization.
 
 **mode non-retrival:
-This is a significant improvement on both best and averaged task performance. <------ run 30
+This is an improvement on both best and *averaged* task performance. <------ run 30
 
 ------------------------------------------------------------------ 2026-04-25 v4 loner mating
 
@@ -85,7 +85,7 @@ Rank can solve this but I'm not sure how good -> new individual will be easier t
 on population-level weakly performed tasks, then "best_rank" factor will take better care of this individual
 on crossover. That why our method can still win half number of task with best individual evaluation.
 
------------------------------------------------------------------- 2026-04-25 v4 func_high_similarity
+------------------------------------------------------------------ 2026-04-26 v4 func_high_similarity
 
 The multi-factor knowledge transfer here is performed by common, sharable parameters 
 in different tasks' solution. Therefore, it's doesn't matter if the operations keep optimizing 
