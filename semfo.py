@@ -46,6 +46,7 @@ def semfo_loner_mutate(x_i, population, factorial_cost, sbxdi, pswap, pmdi):
     mating_ids = list(set(mating_range)) # remove duplication for diversity.
     selected_id = np.random.choice(mating_ids)
     x_j = population[selected_id]
+    #print(selected_id)
 
     # -------------------------
     # mutation
@@ -341,8 +342,8 @@ def semfo(functions, config, callback=None):
             # become specialist
             w1 = 0.1
             w2 = 0.9
-        print(w1)
-        print(w2)
+        #print(w1)
+        #print(w2)
 
         pairs, loners = mate_with_population_info(
                                             N,

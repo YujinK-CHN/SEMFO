@@ -28,6 +28,7 @@ SEMFO_v3, making conformation on threshold design and mutation. Then, "hyperpara
 ================================================================== This branch stop here
 
 SEMFO_v4 based on v3, experiment on non-retrival mode switch.
+6. tune specialize_trigger
 
 ------------------------------------------------------------------ 2026-04-26 v4 mode non-retrival
 
