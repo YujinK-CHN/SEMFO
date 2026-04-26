@@ -6,120 +6,28 @@ SEMFO_v1 is a draft design branch where we start with. Check the branch to see m
 ------------------------------------------------------------------ 2026-04-24 pop4 threshold weight
 ================================================================== This branch stop here
 
-Next:
-1. fix the evaluation first, their island evaluation is not fair to us.
-Now we allow MFEAs to keep using island model to update, but we evaluate on
-the average/max population-performance per task through the generations.
-2. kill strategy.
-3. see if we can make the solutions converage faster. Especially on mutation.
-4. find if there are any aspects, ours is good at. 
-(like, if ours works better on very small population; higher dimension)
-5. csv file no longer log avg_fitness -> diversity of solution.
-6. csv file add (min, max) or std of the population for each task.
-
-ideas:
-I want to make the retries in mating process more meaningfull.
-Randomly switch mutation mode between differentiable and standard?
-
-SEMFO_v2 completely transfer the experimental environment from MFEA to ours.
-SEMFO_v2 standard -> adaptive threshold on solutions (population) diversity.
-repeat: 15
-pop_size: 4
-num_iter: 5000
-sbxdi: 15
-pmdi: 15
-pswap: 0.5
-dimension: 50
-rmp: 0.3
-tau: 0.5
-max_attempts: 50
-psesil: 0.5
-                  
+SEMFO_v2 
+1. update to use a flesiable evaluation script to consider population performance per tasks.
+2. update semfo survival rules to keep top 50% of new generation, using min-rank with soft backup.
+3. use adaptive score weighting strategy based on diversity of solutions/population.
+4. mating threshold assign known skill based on performance-ranking of tasks in popluation. a bit competitive.
 ------------------------------------------------------------------ 2026-04-24 v2 eval checkpoint
-
-"fix the evaluation first, their island evaluation is not fair to us.
-Now we allow MFEAs to keep using island model to update, but we evaluate on
-the average/max population-performance per task through the generations."
-
-This is just an experimental section. On average population performance of each task, 
-rather than the best individual performance. I intend to check the generalist performance of
-agents cross tasks. This is one of aspects where our method is good at.
-
-Best case: With very small population, our method not only achieves best performance on 
-half number of tasks, but also the agents achieve dominated multi-tasking performance in
-contract with MFEAs and CEA.
-
-So,
-1. I implement a new function for monitoring average population performance of each task.
-2. Note that, I also logged the min-max performance per task per generation.
-3. kill strategy with skill_factor doesn't fit anymore. 
-   I replace it with a multi-task aware survival strategy.
-
-Think of SEMFO survival as solving two competing pressures:
-
-1. Exploit (per-task best solutions)
-You must not lose the best individuals for each task
-Otherwise knowledge transfer becomes meaningless
-2. Explore / transfer
-Keep individuals that are useful bridges across tasks
-Even if they are not best on any single task
-
-Step 1 — Hard elitism per task
-
-Step 2 — Define a “utility score”:
-a score that:
-Rewards being good at any task (specialists survive)
-Slightly rewards being decent at multiple tasks (transfer agents survive)
-Option -> min-rank with soft backup
-
-Step 3 — Fill next generation:
-"popolation" is initialized like, population = np.random.rand(2 * N, D).
-First half = next generation
-Second half = still available (can reuse or overwrite later)
-
-GOOD NEWS: For small population size, average population performance of each task
-Our method dominates! Tonight run 30.
-
 ------------------------------------------------------------------ 2026-04-25 eval best individual
-
-evaluate on best individual per task. 
-We can directly plot min, using data in 2026-04-24 v2 eval checkpoint.
-Our method, as before, get the best performance on half tasks.
-
 ------------------------------------------------------------------ 2026-04-25 v2 window mode switch 
+================================================================== Stop here, experiment in a new branch.
 
-"tune div window size. We observe that, after the diversity converage (means knowledge transfer
-reached its limitation), the algorithm switch to specialist but frequencily jump back to
-generalist mode because the diversity increase again for each specific task. That's not
-good. <------- one more experiment, add a mode trigger to avoid switching back"
+SEMFO_v3, making conformation on threshold design and mutation. Then, "hyperparameter" tunning:
+1. v3 designed modes switch (fixed, designed mode switch threshold)
+2. differetiable mutation.
+3. tune pop size 2,4,8,16,32, each algorithm a separate results folder.
+4. tune tau (mating threshold)
+5. func_high_similarity
 
-Change: 
-Now after the diversity lower than the history averaged threshold, 
-assuming not the knowledge transfer are almost finish (good enough).
-Then, switch to specialist mode without retrival. 
+------------------------------------------------------------------ 2026-04-25 v3 designed threshold
 
-With window size=5, early switch problem. NO NO NO, here:
-At the beginning when I looked at the diversity graph,
-I assumed that the population will initial work on generalist mode to share knowledge,
-then as the div converage (almost stop reducing) switch to specialist mode, 
-then face the jumping problem. BUT, the actual situation is that:
-the population started mainly as a specialist, and sometimes look for extra skills, the
-switch frequency is actually good. 
-Wait, diversity > average before -> prefer extra skills. But it should be a specialist...
+Assuming we know where the diversity converages, directly set threshold to i.e., 0.07 (according to the
+previous results), test:
+1. generalist then specialist "if div > threshold"
+2. specialist then generalist "if div < threshold"
 
-I might make mistake that it should use diversity < average before (when div reducing,
-focus on knowledge transfer) but it's also make sense. Try < and >, each with [5, 50, 100] window size.
-
-Potential: 1) semfo_DlargerT_50; 2) semfo_DlargerT_100; 3) semfo_DsmallerT_10
-
------------------------------------------------------------------- 2026-04-25 v3 designed modes
-
-Stop here, experiment in a new branch.
-
-==================================================================
-
-This branch end here. The next stage/branch "hyperparameter" tunning:
-1. differetiable mutation.
-2. tune pop size 2,4,8,16,32, each algorithm a separate results folder.
-3. tune tau (mating threshold)
-4. func_high_similarity
+------------------------------------------------------------------ 2026-04-25 v3 differentiable
