@@ -50,6 +50,8 @@ Changes:
    we count on the number of time it switch to specialist mode (specialize_count)  
 3. Given a integer, specialize_trigger, if specialize_count > specialize_trigger:
    switch specialist with no retrive.
+4. if generalist->mutate(), if specialist->differ_mutation. Because differ_mutation prevents diversity
+   reduce to very low. mutate() has better exploration.
 
 ------------------------------------------------------------------ 2026-04-25 v4 loner mating
 

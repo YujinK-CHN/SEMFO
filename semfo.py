@@ -284,6 +284,7 @@ def semfo(functions, config, callback=None):
     # evolve
     div_history = []
     specialize_count = 0
+    specialize_trigger = 50
     iterator = trange(T)
     for t in iterator:
         
@@ -324,13 +325,12 @@ def semfo(functions, config, callback=None):
             w1 = 0.1
             w2 = 0.9
         '''
-        specialize_trigger = 50
         if specialize_count < specialize_trigger:
             # being generalist
             w1 = 0.9
             w2 = 0.1
         else:
-            # being specialist
+            # become specialist
             w1 = 0.1
             w2 = 0.9
         print(w1)
@@ -364,8 +364,10 @@ def semfo(functions, config, callback=None):
 
         for k, i in enumerate(loners):
             p = population[i]
-            #c = mutate(p, pmdi)
-            c = differ_mutation(p, population, factorial_cost)
+            if specialize_count < specialize_trigger:
+                c = mutate(p, pmdi)
+            else:
+                c = differ_mutation(p, population, factorial_cost)
             population[index+k, :] = c[:]
 
         ####################### SEMFO evaluation ####################### 
