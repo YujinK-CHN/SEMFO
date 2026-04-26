@@ -324,7 +324,7 @@ def semfo(functions, config, callback=None):
         else:
             mode = "specialist"
         '''
-        if div < threshold:
+        if div < threshold: # if use window avg, need ">" -> div converage
             specialize_count += 1
         '''
         if mode == "generalist":
@@ -373,8 +373,8 @@ def semfo(functions, config, callback=None):
 
         for k, i in enumerate(loners):
             p = population[i]
-            # c = mutate(p, pmdi)
-            c = semfo_loner_mutate(p, population, factorial_cost, sbxdi, pswap, pmdi)
+            c = mutate(p, pmdi)
+            # c = semfo_loner_mutate(p, population, factorial_cost, sbxdi, pswap, pmdi)
             population[index+k, :] = c[:]
 
         ####################### SEMFO evaluation ####################### 
