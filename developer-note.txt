@@ -45,3 +45,10 @@ Rank-based evaluation (same as survival)
 1. Multi-task aggregation (best_rank + mean_rank)
 2. Converted into soft weights
 3. Built a continuous direction (x_soft_best)
+
+Differentiable mutate:
+Pairs only - Bad exploration and diversity drop too fast.
+Loners only - no loners for pop=4
+Loners only - *achieve better performance (than just mutate) for pop=40
+
+------------------------------------------------------------------ 2026-04-25 v3 mode non-retrival

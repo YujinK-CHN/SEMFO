@@ -307,7 +307,7 @@ def semfo(functions, config, callback=None):
         threshold = np.mean(div_history)
         '''
         threshold = 0.07 # <------- assume we know where the diversity converages.
-        if div < threshold:
+        if div > threshold:
             mode = "generalist"
         else:
             mode = "specialist"
@@ -336,14 +336,20 @@ def semfo(functions, config, callback=None):
             i, j = pairs[k]
             p1, p2 = population[i], population[j]
             c1, c2 = sbx_crossover(p1, p2, sbxdi)
+            
             c1 = mutate(c1, pmdi)
             c2 = mutate(c2, pmdi)
+            '''
+            c1 = differ_mutation(c1, population, factorial_cost)
+            c2 = differ_mutation(c2, population, factorial_cost)
+            '''
             population[N + k, :], population[N + k + 1, :] = c1[:], c2[:]
             index = N + k + 1
 
         for k, i in enumerate(loners):
             p = population[i]
-            c = mutate(p, pmdi)
+            #c = mutate(p, pmdi)
+            c = differ_mutation(p, population, factorial_cost)
             population[index+k, :] = c[:]
 
         ####################### SEMFO evaluation ####################### 
