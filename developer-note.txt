@@ -50,5 +50,6 @@ Differentiable mutate:
 Pairs only - Bad exploration and diversity drop too fast.
 Loners only - no loners for pop=4
 Loners only - *achieve better performance (than just mutate) for pop=40
+              after limitation of knowledge transfer, the diversity recovered quickly.
 
 ------------------------------------------------------------------ 2026-04-25 v3 mode non-retrival
