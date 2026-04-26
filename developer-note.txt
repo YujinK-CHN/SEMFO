@@ -22,36 +22,37 @@ SEMFO_v3, making conformation on threshold design and mutation. Then, "hyperpara
 3. tune pop size 2,4,8,16,32, each algorithm a separate results folder.
 4. tune tau (mating threshold)
 5. func_high_similarity
-
 ------------------------------------------------------------------ 2026-04-25 v3 designed threshold
-
-Assuming we know where the diversity converages, directly set threshold to i.e., 0.07 (according to the
-previous results), test:
-1. generalist then specialist "if div > threshold"
-2. specialist then generalist "if div < threshold"
-
 ------------------------------------------------------------------ 2026-04-25 v3 differentiable
 
-Differentiable-style mutation using soft ranking:
-    v = x_i 
-        + F_cr * (x_soft_best - x_i)
-        + F_xc * (x_r2 - x_r3)
+================================================================== This branch stop here
 
-The essential differentiable signal:
-Use the rank-based score as a continuous proxy for quality
-Use it to build a soft “best” direction (instead of discrete elite picking)
+SEMFO_v4 based on v3, experiment on non-retrival mode switch.
 
-Rank-based evaluation (same as survival)
-1. Multi-task aggregation (best_rank + mean_rank)
-2. Converted into soft weights
-3. Built a continuous direction (x_soft_best)
+------------------------------------------------------------------ 2026-04-25 v4 mode non-retrival
 
-Differentiable mutate:
-Pairs only - Bad exploration and diversity drop too fast.
-Loners only - no loners for pop=4
-Loners only - *achieve better performance (than just mutate) for pop=40
-              after limitation of knowledge transfer, the diversity recovered quickly.
+In SEMFO_v3, we test with the designed modes switch on a human-observed threshold value, the population
+finish generalization/knowledge transfer to achieve a good enough general performance on each task, then
+the problem is **when evolution start to specialize on each tasks** the diversity of solution recovered
+and become, again, larger than the threshold -> generalist mode. Then the process jump over and over 
+between generalist mode and specialist mode, so specialization actually wasted.
 
------------------------------------------------------------------- 2026-04-25 v3 mode non-retrival
+In v3 differentiable, we observe that the diversity decrease at the beginning, then recovered by the 
+differentiable mutation. According to the results, for those tasks which SEMFO-v3 has already successed,
+v3 differentiable on loners can achieve even much better performance. For small population, we usually 
+don't have loner so no need to worry about any disturbance. Note: I think differ_mutation works like
+a implicit, directed crossover operation. **How about we just crossover the loners with the best?
+Add one more experiment.
 
-next branch
+
+------------------------------------------------------------------ 2026-04-25 v4 loner mating
+
+"I think differ_mutation works like a implicit, directed crossover operation. 
+**How about we just crossover the loners with the best? Add one more experiment."
+
+Tianshu: If you can find a partner by yourselves, okay. But if you are still loner, I will control you
+and force you to mate with the one I choose (but you can still select in a range)
+
+I want some more randomness than the way we used for survival. Original (best_rank + 0.3*mean_rand), the
+best_rank doesn't matter which task. Now I collect K agents which has highest 
+(best_task_rank + 0.3*mean_rank), a loner can randomly choose from them, to crossover.
