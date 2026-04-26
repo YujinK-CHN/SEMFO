@@ -82,14 +82,19 @@ Changes -> semfo_loner_mutate function
 
 PROBLEM, not just here:
 Skill imbalance, how can we garanutee the effort on each task? 
-Rank can solve this but I'm not sure how good -> new individual will be easier to get better rank
-on population-level weakly performed tasks, then "best_rank" factor will take better care of this individual
-on crossover. That why our method can still win half number of task with best individual evaluation.
+Rank can solve this but I'm not sure how good -> new individual (from mutation) will be easier to 
+get better rank on population-level-weakly-performed tasks, then "best_rank" factor will take better 
+care of this individual in mating. What I mean is, 
+Rank has more adaptive and competitive feature than fitness value;
+How good an agent is in population is more significant than how well an agent performance a task;
+provide extra information;
+for mating.
 
 ------------------------------------------------------------------ 2026-04-26 v4 func_high_similarity
 
 The multi-factor knowledge transfer here is performed by common, sharable parameters 
 in different tasks' solution. Therefore, it's doesn't matter if the operations keep optimizing 
-the non-shared parameters of different task. 
+the non-shared parameters of different task. That's why our method can still win half number of 
+task with best individual evaluation.
 CI+LS: Ackley and Schwefel. NI+MS: Griewank. This three tasks could be very different than the others.
 
