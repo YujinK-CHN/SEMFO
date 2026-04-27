@@ -310,7 +310,7 @@ def semfo(functions, config, callback=None):
         w2 = 1 - w1
         '''
         div = genotype_div / (1 + genotype_div)
-        '''
+        ''''''
         div_history.append(div)
         window = 5
         if len(div_history) > window:
@@ -318,13 +318,13 @@ def semfo(functions, config, callback=None):
         threshold = np.mean(div_history)
         '''
         threshold = 0.07 # <------- assume we know where the diversity converages.
-        '''
+        
         if div > threshold:
             mode = "generalist"
         else:
             mode = "specialist"
         '''
-        if div < threshold: # if use window avg, need ">" -> div converage
+        if div > threshold: # if use window avg, need ">" -> div converage
             specialize_count += 1
         '''
         if mode == "generalist":
@@ -342,8 +342,8 @@ def semfo(functions, config, callback=None):
             # become specialist
             w1 = 0.1
             w2 = 0.9
-        #print(w1)
-        #print(w2)
+        print(w1)
+        print(w2)
 
         pairs, loners = mate_with_population_info(
                                             N,
