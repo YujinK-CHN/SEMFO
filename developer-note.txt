@@ -128,7 +128,7 @@ We use pop_size=16
 tau represent the mating difficulty. In general, larger tau means performance-bias are more stressfull.
 
 standard mutation
-0.0
+0.0: purely based on general performance, still bidirectional.
 0.3: 45 loners on average.
 0.6: 45 loners on average. 
      An agent has to do well a task but not necessary to be the best (i.e., 0.6->need to be top 40%.)
@@ -136,6 +136,7 @@ standard mutation
      1.0 means you are treated as know a skill only if you are the No.1 performer of a task,
      everyone bias to the available No.1 performers.
 
+semfo -> semfo_pw19uy wtf
 semfo_loner_mutation
 0.0
 0.3

@@ -12,7 +12,7 @@ rmp: 0.3
 
 # ------- SEMFO hyperparameters ------- 
 # mating threshold for known skill
-tau: 0.3 
+tau: 0.0 
 # bidirectional acceptance mating attempts
 max_attempts: 50
 # adaptive mode threshold: diversity avg range, increase for considering longer history.
