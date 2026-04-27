@@ -124,15 +124,18 @@ of common skill, seems enough for learning common knowledge across task.
 
 ------------------------------------------------------------------ 2026-04-27 v4 tune tau
 
-We use pop_size=4
-tau represent the mating difficulty. In general, larger tau means harder to mate, less pair formation.
-crossover or mutation, which is more important?
+We use pop_size=16
+tau represent the mating difficulty. In general, larger tau means performance-bias are more stressfull.
 
 standard mutation
 0.0
-0.3
-0.6
-1.0
+0.3: 45 loners on average.
+0.6: 45 loners on average. 
+     An agent has to do well a task but not necessary to be the best (i.e., 0.6->need to be top 40%.)
+1.0: 45 loners on average, 
+     1.0 means you are treated as know a skill only if you are the No.1 performer of a task,
+     everyone bias to the available No.1 performers.
+
 semfo_loner_mutation
 0.0
 0.3
