@@ -342,8 +342,8 @@ def semfo(functions, config, callback=None):
             # become specialist
             w1 = 0.1
             w2 = 0.9
-        print(w1)
-        print(w2)
+        #print(w1)
+        #print(w2)
 
         pairs, loners = mate_with_population_info(
                                             N,
@@ -353,7 +353,7 @@ def semfo(functions, config, callback=None):
                                             weight_common=w2,
                                             max_attempts=max_attempts)
         #print(len(pairs))
-        #print(len(loners))
+        print(len(loners))
 
         # ---- pairs (crossover) ----
         index = 0

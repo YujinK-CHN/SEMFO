@@ -109,14 +109,35 @@ SEMFO-v4:
 
 Move those ready-to-tune hyperparameters to config
 
------------------------------------------------------------------- 2026-04-26 v4 tune trigger
+------------------------------------------------------------------ 2026-04-27 v4 tune trigger
 
 We use pop_size=4, because we don't need to consider loners here.
 
+0: always specialist.
 10: triggered at gen 32.
 50: triggered at gen 129.
 100: triggered at gen 246.
-200
+5000: always generalist.
+
+specialist mode is good enough to work alone because the score function still consider 0.1 weights
+of common skill, seems enough for learning common knowledge across task. 
+
+------------------------------------------------------------------ 2026-04-27 v4 tune tau
+
+We use pop_size=4
+tau represent the mating difficulty. In general, larger tau means harder to mate, less pair formation.
+crossover or mutation, which is more important?
+
+standard mutation
+0.0
+0.3
+0.6
+1.0
+semfo_loner_mutation
+0.0
+0.3
+0.6
+1.0
 
 ------------------------------------------------------------------ 2026-04-27 v4 func_high_similarity
 
