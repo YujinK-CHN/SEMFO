@@ -256,6 +256,8 @@ def semfo(functions, config, callback=None):
     pswap = config['pswap']
     tau = config['tau']
     max_attempts = config['max_attempts']
+    window = config['window']
+    specialize_trigger = config['trigger_weight']
 
     # initialize
     population = np.random.rand(2 * N, D)
@@ -293,7 +295,6 @@ def semfo(functions, config, callback=None):
     # evolve
     div_history = []
     specialize_count = 0
-    specialize_trigger = 50
     iterator = trange(T)
     for t in iterator:
         
@@ -312,7 +313,6 @@ def semfo(functions, config, callback=None):
         div = genotype_div / (1 + genotype_div)
         ''''''
         div_history.append(div)
-        window = 5
         if len(div_history) > window:
             div_history.pop(0)
         threshold = np.mean(div_history)

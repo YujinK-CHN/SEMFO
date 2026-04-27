@@ -107,6 +107,8 @@ SEMFO-v4:
 5. SEMFO loner mutation: more directed but with randomness.
 6. SEMFO surival: min-rank with soft backup.
 
+Move those ready-to-tune hyperparameters to config
+
 ------------------------------------------------------------------ 2026-04-26 v4 tune trigger
 
 

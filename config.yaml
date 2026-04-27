@@ -1,11 +1,21 @@
+# shared hyperparameters
 repeat: 2
-pop_size: 40
+pop_size: 32
 num_iter: 5000
 sbxdi: 15
 pmdi: 15
 pswap: 0.5
 dimension: 50
+
+# ------- MFEA hyperparameters 
 rmp: 0.3
-tau: 0.5
+
+# ------- SEMFO hyperparameters
+# mating threshold for known skill
+tau: 0.5 
+# bidirectional acceptance mating attempts
 max_attempts: 50
-psesil: 0.5
+# adaptive mode threshold: diversity avg range, increase for considering longer history.
+window: 5
+# how many iterations on-hold to enable specialist mode.
+trigger_weight: 50
