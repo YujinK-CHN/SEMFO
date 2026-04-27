@@ -115,7 +115,7 @@ We use pop_size=4, because we don't need to consider loners here.
 
 10: triggered at gen 32.
 50: triggered at gen 129.
-100
+100: triggered at gen 246.
 200
 
 ------------------------------------------------------------------ 2026-04-27 v4 func_high_similarity
