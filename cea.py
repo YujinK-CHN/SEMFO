@@ -119,7 +119,7 @@ def cea(functions, config, callback=None):
     writer.writerow([t] + fitness_values + min_values + max_values + [div])
     ########################################################
 
-    desc = 'gen:{} fitness:{} message:{}'.format(t, ' '.join('{:0.6f}'.format(res.fun) for res in results), message)
+    desc = 'gen:{} fitness:{} message:{}'.format(t, ' '.join('{:0.6f}'.format(res.min) for res in results), message)
     iterator.set_description(desc)
   
   return results
