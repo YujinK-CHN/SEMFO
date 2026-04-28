@@ -148,6 +148,10 @@ Use standard mutation with tau=0.5.
 ------------------------------------------------------------------ 2026-04-28 v4 eval pop 16
 
 semfo -> semfo_pw19uy wtf
+I observe that, our method sometimes generate crazily good outlier which has never happen using other baselines.
+Even when gives theirs much larger pop_size.
+
+------------------------------------------------------------------ 2026-04-28 v4 eval pop 4
 
 ------------------------------------------------------------------ 2026-04-28 v4 func_high_similarity
 
