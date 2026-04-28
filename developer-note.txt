@@ -137,13 +137,17 @@ standard mutation
      everyone bias to the available No.1 performers.
 
 semfo -> semfo_pw19uy wtf
+
 semfo_loner_mutation
 0.0
-0.3
-0.6
-1.0
+0.5 
+This version has better generalization, let enable it with tau=0.0. Okay, but not the best combination.
 
------------------------------------------------------------------- 2026-04-27 v4 func_high_similarity
+Use standard mutation with tau=0.5.
+
+------------------------------------------------------------------ 2026-04-28 v4 eval pop 32
+
+------------------------------------------------------------------ 2026-04-28 v4 func_high_similarity
 
 The multi-factor knowledge transfer here is performed by common, sharable parameters 
 in different tasks' solution. Therefore, it's doesn't matter if the operations keep optimizing 
