@@ -136,8 +136,6 @@ standard mutation
      1.0 means you are treated as know a skill only if you are the No.1 performer of a task,
      everyone bias to the available No.1 performers.
 
-semfo -> semfo_pw19uy wtf
-
 semfo_loner_mutation
 0.0
 0.5 
@@ -146,6 +144,10 @@ This version has better generalization, let enable it with tau=0.0. Okay, but no
 Use standard mutation with tau=0.5.
 
 ------------------------------------------------------------------ 2026-04-28 v4 eval pop 32
+
+------------------------------------------------------------------ 2026-04-28 v4 eval pop 16
+
+semfo -> semfo_pw19uy wtf
 
 ------------------------------------------------------------------ 2026-04-28 v4 func_high_similarity
 
