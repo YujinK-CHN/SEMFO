@@ -152,6 +152,9 @@ I observe that, our method sometimes generate crazily good outliers which has ne
 Even when gives theirs much larger pop_size.
 
 ------------------------------------------------------------------ 2026-04-28 v4 eval pop 4
+------------------------------------------------------------------ 2026-04-28 v4 eval pop 2
+
+pop 4 and pop 2 for ours are pure crossover case, because there are no loners.
 
 ------------------------------------------------------------------ 2026-04-28 v4 func_high_similarity
 
