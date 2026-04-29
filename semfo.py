@@ -275,7 +275,7 @@ def semfo(functions, config, callback=None):
     # generate unique filename
     while True:
         rand_code = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
-        filename = f"outputs/results/CIMS_CILS_NIMS/semfo/semfo_{rand_code}.csv"
+        filename = f"outputs/results/CIHS_NIHS/semfo/semfo_{rand_code}.csv"
         
         if not os.path.exists(filename):
             break  # found unused name
