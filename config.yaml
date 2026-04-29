@@ -1,5 +1,5 @@
 # shared hyperparameters
-repeat: 30
+repeat: 19
 pop_size: 2
 num_iter: 5000
 sbxdi: 15
