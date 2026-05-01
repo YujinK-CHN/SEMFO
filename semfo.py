@@ -67,7 +67,7 @@ def semfo_loner_mutate(x_i, population, factorial_cost, sbxdi, pswap, pmdi):
 ##################### SEMFO survival #####################
 
 # Min-rank with soft backup
-def semfo_survival(population, factorial_cost, keep_ratio=0.5):
+def semfo_survival(population, factorial_cost, alpha=0.3):
     """
     population: (2N, D)
     factorial_cost: (2N, K)
@@ -76,20 +76,16 @@ def semfo_survival(population, factorial_cost, keep_ratio=0.5):
         population with top N individuals placed in population[0:N]
     """
     total_N, K = factorial_cost.shape
-    keep_n = int(total_N * keep_ratio)  # should be N
+    keep_n = int(total_N * 0.5)  # should be N
 
-    # Step 1: task elites
-    elite_idx = np.argmin(factorial_cost, axis=0)
-    selected = set(elite_idx.tolist())
-
-    # Step 2: rank-based utility
+    # rank-based utility
     ranks = np.argsort(np.argsort(factorial_cost, axis=0), axis=0) + 1
+    print(ranks[:5])
     best_rank = np.min(ranks, axis=1)
     mean_rank = np.mean(ranks, axis=1)
 
-    score = best_rank + 0.3 * mean_rank
+    score = best_rank + alpha * mean_rank
 
-    # Step 3: fill remaining
     order = np.argsort(score)
     
     for i in order:
@@ -257,6 +253,7 @@ def semfo(functions, config, callback=None):
     pmdi  = config['pmdi']
     pswap = config['pswap']
     tau = config['tau']
+    alpha = config['alpha']
     max_attempts = config['max_attempts']
     window = config['window']
     specialize_trigger = config['trigger_weight']
@@ -395,7 +392,7 @@ def semfo(functions, config, callback=None):
             callback(results)
         
         # ------- SEMFO survival -------
-        population, factorial_cost = semfo_survival(population, factorial_cost)
+        population, factorial_cost = semfo_survival(population, factorial_cost, alpha=alpha)
             
         ####################### SEMFO evaluation #######################
         ''''''
