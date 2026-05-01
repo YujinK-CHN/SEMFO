@@ -299,13 +299,13 @@ def semfo(functions, config, callback=None):
     specialize_count = 0
     iterator = trange(T)
     for t in iterator:
-        
-        # evaluate fitness
+        '''
+        # evaluate fitness (duplicate)
         for sf in range(K):
             for i in range(2 * N):
                 factorial_cost[i, sf] = functions[sf](population[i])
         #factorial_cost[N:] = np.inf # for fairness, only consider top N individuals 
-        
+        '''
         # adaptive threshold on weight coefficients and SESiL mating
         genotype_div = np.mean(np.std(population, axis=0))
         '''
@@ -348,6 +348,7 @@ def semfo(functions, config, callback=None):
         #print(w1)
         #print(w2)
 
+        # factorial_cost[N:] = 0.0 # for fairness, only consider top N individuals
         pairs, loners = mate_with_population_info(
                                             N,
                                             factorial_cost, 
