@@ -101,9 +101,11 @@ def semfo_survival(population, factorial_cost, keep_ratio=0.5):
 
     # CRITICAL: copy survivors into first half
     new_population = population.copy()
+    new_factorial_cost = factorial_cost.copy()
     new_population[:keep_n] = population[selected]
+    new_factorial_cost[:keep_n] = factorial_cost[selected]
 
-    return new_population
+    return new_population, new_factorial_cost
 
 ##################### SEMFO survival #####################
 
@@ -302,6 +304,7 @@ def semfo(functions, config, callback=None):
         for sf in range(K):
             for i in range(2 * N):
                 factorial_cost[i, sf] = functions[sf](population[i])
+        #factorial_cost[N:] = np.inf # for fairness, only consider top N individuals 
         
         # adaptive threshold on weight coefficients and SESiL mating
         genotype_div = np.mean(np.std(population, axis=0))
@@ -391,7 +394,7 @@ def semfo(functions, config, callback=None):
             callback(results)
         
         # ------- SEMFO survival -------
-        population = semfo_survival(population, factorial_cost)
+        population, factorial_cost = semfo_survival(population, factorial_cost)
             
         ####################### SEMFO evaluation #######################
         ''''''
