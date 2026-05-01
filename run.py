@@ -21,16 +21,16 @@ def main():
   for exp_id in range(config['repeat']):
     '''
     print('[+] EA - %d/%d' % (exp_id, config['repeat']))
-    cea(func_high_similarity, config, callback)
+    cea(func_low_similarity, config, callback)
   
     print('[+] MFEA - %d/%d' % (exp_id, config['repeat']))
-    mfea(func_high_similarity, config, callback)
+    mfea(func_low_similarity, config, callback)
     ''''''
     print('[+] MFEAII - %d/%d' % (exp_id, config['repeat']))
-    mfeaii(func_high_similarity, config, callback)
+    mfeaii(func_low_similarity, config, callback)
     '''
     print('[+] SEMFO - %d/%d' % (exp_id, config['repeat']))
-    semfo(func_high_similarity, config, callback)
+    semfo(func_low_similarity, config, callback)
     
 
 if __name__ == '__main__':

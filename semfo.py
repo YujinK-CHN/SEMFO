@@ -22,8 +22,10 @@ def semfo_loner_mutate(x_i, population, factorial_cost, sbxdi, pswap, pmdi):
     # -------------------------
     # rank computation
     # -------------------------
-    ranks = np.argsort(np.argsort(factorial_cost, axis=0), axis=0) + 1
+    ranks = np.argsort(factorial_cost, axis=0) + 1
+    #print(ranks)
     mean_rank = np.mean(ranks, axis=1)
+    #print(mean_rank)
 
     # -------------------------
     # build mating_range (K agents via score per task)
@@ -33,18 +35,22 @@ def semfo_loner_mutate(x_i, population, factorial_cost, sbxdi, pswap, pmdi):
     for k in range(K):
         # compute score for ALL agents on task k
         score_k = ranks[:, k] + 0.3 * mean_rank
+        #print(score_k)
 
         # pick best agent under this score
         best_agent_idx = np.argmin(score_k)
 
         mating_range.append(best_agent_idx)
+    
 
     #print(mating_range)
     # -------------------------
     # uniformly pick one
     # -------------------------
     mating_ids = list(set(mating_range)) # remove duplication for diversity.
+    #print(mating_ids)
     selected_id = np.random.choice(mating_ids)
+    #print(selected_id)
     x_j = population[selected_id]
     #print(selected_id)
 
@@ -79,14 +85,20 @@ def semfo_survival(population, factorial_cost, alpha=0.3):
     keep_n = int(total_N * 0.5)  # should be N
 
     # rank-based utility
-    ranks = np.argsort(np.argsort(factorial_cost, axis=0), axis=0) + 1
-    print(ranks[:5])
+    ranks = np.argsort(factorial_cost, axis=0) + 1
+    #print(ranks)
     best_rank = np.min(ranks, axis=1)
+    #print(best_rank)
     mean_rank = np.mean(ranks, axis=1)
+    #print(mean_rank)
 
     score = best_rank + alpha * mean_rank
+    #print(score)
 
     order = np.argsort(score)
+    #print(order)
+
+    selected = set()
     
     for i in order:
         if len(selected) >= keep_n:
@@ -257,6 +269,7 @@ def semfo(functions, config, callback=None):
     max_attempts = config['max_attempts']
     window = config['window']
     specialize_trigger = config['trigger_weight']
+    enable_semfo_mutatation = config['enable_semfo_mutatation']
 
     # initialize
     population = np.random.rand(2 * N, D)
@@ -274,7 +287,7 @@ def semfo(functions, config, callback=None):
     # generate unique filename
     while True:
         rand_code = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
-        filename = f"outputs/results/CIHS_NIHS/semfo/semfo_{rand_code}.csv"
+        filename = f"outputs/results/CIMS_CILS_NIMS/semfo/semfo_{rand_code}.csv"
         
         if not os.path.exists(filename):
             break  # found unused name
@@ -345,7 +358,7 @@ def semfo(functions, config, callback=None):
         #print(w1)
         #print(w2)
 
-        # factorial_cost[N:] = 0.0 # for fairness, only consider top N individuals
+        factorial_cost[N:] = 0.0 # for fairness, only consider top N individuals
         pairs, loners = mate_with_population_info(
                                             N,
                                             factorial_cost, 
@@ -374,8 +387,10 @@ def semfo(functions, config, callback=None):
 
         for k, i in enumerate(loners):
             p = population[i]
-            c = mutate(p, pmdi)
-            # c = semfo_loner_mutate(p, population, factorial_cost, sbxdi, pswap, pmdi)
+            if enable_semfo_mutatation == True:
+                c = semfo_loner_mutate(p, population, factorial_cost, sbxdi, pswap, pmdi)
+            else:
+                c = mutate(p, pmdi)
             population[index+k, :] = c[:]
 
         ####################### SEMFO evaluation ####################### 
