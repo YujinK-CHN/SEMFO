@@ -5,7 +5,7 @@ import random
 import string
 import numpy as np
 
-def semfo_loner_mutate(x_i, population, factorial_cost, sbxdi, pswap, pmdi):
+def semfo_loner_mutate(x_i, population, factorial_cost, sbxdi, pswap, pmdi, alpha):
     """
     SEMFO loner mutation (corrected):
 
@@ -22,7 +22,7 @@ def semfo_loner_mutate(x_i, population, factorial_cost, sbxdi, pswap, pmdi):
     # -------------------------
     # rank computation
     # -------------------------
-    ranks = np.argsort(factorial_cost, axis=0) + 1
+    ranks = np.argsort(np.argsort(factorial_cost, axis=0), axis=0) + 1
     mean_rank = np.mean(ranks, axis=1)
     #print(mean_rank)
 
@@ -33,7 +33,7 @@ def semfo_loner_mutate(x_i, population, factorial_cost, sbxdi, pswap, pmdi):
 
     for k in range(K):
         # compute score for ALL agents on task k
-        score_k = ranks[:, k] + 0.3 * mean_rank
+        score_k = ranks[:, k] + alpha * mean_rank
         #print(score_k)
 
         # pick best agent under this score
@@ -85,30 +85,30 @@ def semfo_survival(population, factorial_cost, alpha=0.3):
 
     # Step 1: task elites
     elite_idx = np.argmin(factorial_cost, axis=0)
+    selected = set(elite_idx.tolist())
 
     # Step 2: rank-based utility
-    ranks = np.argsort(factorial_cost, axis=0) + 1
-    #print(ranks)
+    ranks = np.argsort(np.argsort(factorial_cost, axis=0), axis=0) + 1
     best_rank = np.min(ranks, axis=1)
-    #print(best_rank)
     mean_rank = np.mean(ranks, axis=1)
-    #print(mean_rank)
 
     score = best_rank + alpha * mean_rank
-    #print(score)
 
     # Step 3: fill remaining
     order = np.argsort(score)
-    #print(elite_idx)
-    #print(order)
-    selected = np.concatenate((elite_idx, order))
-    #print(selected)
+    
+    for i in order:
+        if len(selected) >= keep_n:
+            break
+        selected.add(i)
+
+    selected = np.array(list(selected))
 
     # CRITICAL: copy survivors into first half
     new_population = population.copy()
     new_factorial_cost = factorial_cost.copy()
-    new_population[:keep_n] = population[selected[:keep_n]]
-    new_factorial_cost[:keep_n] = factorial_cost[selected[:keep_n]]
+    new_population[:keep_n] = population[selected]
+    new_factorial_cost[:keep_n] = factorial_cost[selected]
 
     return new_population, new_factorial_cost
 
@@ -265,7 +265,7 @@ def semfo(functions, config, callback=None):
     alpha = config['alpha']
     max_attempts = config['max_attempts']
     window = config['window']
-    specialize_trigger = config['trigger_weight']
+    trigger = config['trigger_weight']
     enable_semfo_mutatation = config['enable_semfo_mutatation']
 
     # initialize
@@ -303,54 +303,38 @@ def semfo(functions, config, callback=None):
 
     # evolve
     div_history = []
-    specialize_count = 0
+    mode = "generalist"
+    w1 = 0.9
+    w2 = 0.1
+    count = 0
     iterator = trange(T)
     for t in iterator:
-        '''
-        # evaluate fitness (duplicate)
-        for sf in range(K):
-            for i in range(2 * N):
-                factorial_cost[i, sf] = functions[sf](population[i])
-        '''
-        # adaptive threshold on weight coefficients and SESiL mating
+
+        # Compute diversity
         genotype_div = np.mean(np.std(population, axis=0))
-        '''
-        div = genotype_div + 0.5 * performance_div
-        w1 = total_div / (1 + total_div)
-        w2 = 1 - w1
-        '''
         div = genotype_div / (1 + genotype_div)
-        ''''''
+        
         div_history.append(div)
         if len(div_history) > window:
             div_history.pop(0)
-        threshold = np.mean(div_history)
-        '''
-        threshold = 0.07 # <------- assume we know where the diversity converages.
         
-        if div > threshold:
-            mode = "generalist"
-        else:
-            mode = "specialist"
-        '''
-        if div > threshold: # if use window avg, need ">" -> div converage
-            specialize_count += 1
-        '''
-        if mode == "generalist":
-            w1 = 0.9
-            w2 = 0.1
-        else:
-            w1 = 0.1
-            w2 = 0.9
-        '''
-        if specialize_count < specialize_trigger:
-            # being generalist
-            w1 = 0.9
-            w2 = 0.1
-        else:
-            # become specialist
-            w1 = 0.1
-            w2 = 0.9
+        if mode=="generalist" and div > np.mean(div_history):
+            count += 1
+        if mode=="specialist" and div < np.mean(div_history):
+            count += 1
+        
+        if count > trigger:
+            if mode=="generalist":
+                mode = "specialist"
+                w1 = 0.1
+                w2 = 0.9
+                count = 0
+            if mode=="specialist":
+                mode = "generalist"
+                w1 = 0.9
+                w2 = 0.1
+                count = 0
+
         #print(w1)
         #print(w2)
 
@@ -374,17 +358,14 @@ def semfo(functions, config, callback=None):
             
             c1 = mutate(c1, pmdi)
             c2 = mutate(c2, pmdi)
-            '''
-            c1 = differ_mutation(c1, population, factorial_cost)
-            c2 = differ_mutation(c2, population, factorial_cost)
-            '''
+            
             population[N + k, :], population[N + k + 1, :] = c1[:], c2[:]
             index = N + k + 1
 
         for k, i in enumerate(loners):
             p = population[i]
             if enable_semfo_mutatation == True:
-                c = semfo_loner_mutate(p, population, factorial_cost, sbxdi, pswap, pmdi)
+                c = semfo_loner_mutate(p, population, factorial_cost, sbxdi, pswap, pmdi, alpha)
             else:
                 c = mutate(p, pmdi)
             population[index+k, :] = c[:]

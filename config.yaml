@@ -1,6 +1,6 @@
 # shared hyperparameters
 repeat: 1
-pop_size: 32
+pop_size: 4
 num_iter: 5000
 sbxdi: 15
 pmdi: 15
@@ -22,4 +22,4 @@ window: 5
 # how many iterations on-hold to enable specialist mode.
 trigger_weight: 50
 # rank-aware directed mutation. Better generalization but hurt diversity.
-enable_semfo_mutatation: True
+enable_semfo_mutatation: False
