@@ -235,7 +235,7 @@ def mate_with_population_info(
     # Build directional score matrix
     ranks = np.argsort(np.argsort(factorial_cost, axis=0), axis=0) + 1
     fitness_matrix = 1 / ranks
-    if biased_task is not None:
+    if biased_task != "None":
         fitness_matrix[:, biased_task] *= (1.0 + bias_strength)
     scores = build_score_matrix(
                         N,

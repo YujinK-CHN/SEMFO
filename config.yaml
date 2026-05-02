@@ -1,5 +1,5 @@
 # shared hyperparameters
-repeat: 9
+repeat: 10
 pop_size: 16
 num_iter: 5000
 sbxdi: 15
@@ -16,7 +16,7 @@ tau: 0.5
 # (optional) control generalization level in ranking
 alpha: 0.3
 # bidirectional acceptance mating attempts
-max_attempts: 50
+max_attempts: 100
 # adaptive mode threshold: diversity avg range, increase for considering longer history.
 window: 5
 # how many iterations on-hold to enable specialist mode.
@@ -25,5 +25,5 @@ specialist_trigger: 50
 # rank-aware directed mutation. Better generalization but hurt diversity.
 enable_semfo_mutation: False
 # directed solution mapping
-biased_task: 3  # int or None
+biased_task: None  # int or None
 bias_strength: 1.0
