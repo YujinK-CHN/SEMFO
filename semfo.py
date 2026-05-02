@@ -23,7 +23,6 @@ def semfo_loner_mutate(x_i, population, factorial_cost, sbxdi, pswap, pmdi):
     # rank computation
     # -------------------------
     ranks = np.argsort(factorial_cost, axis=0) + 1
-    #print(ranks)
     mean_rank = np.mean(ranks, axis=1)
     #print(mean_rank)
 
@@ -84,7 +83,10 @@ def semfo_survival(population, factorial_cost, alpha=0.3):
     total_N, K = factorial_cost.shape
     keep_n = int(total_N * 0.5)  # should be N
 
-    # rank-based utility
+    # Step 1: task elites
+    elite_idx = np.argmin(factorial_cost, axis=0)
+
+    # Step 2: rank-based utility
     ranks = np.argsort(factorial_cost, axis=0) + 1
     #print(ranks)
     best_rank = np.min(ranks, axis=1)
@@ -95,23 +97,18 @@ def semfo_survival(population, factorial_cost, alpha=0.3):
     score = best_rank + alpha * mean_rank
     #print(score)
 
+    # Step 3: fill remaining
     order = np.argsort(score)
+    #print(elite_idx)
     #print(order)
-
-    selected = set()
-    
-    for i in order:
-        if len(selected) >= keep_n:
-            break
-        selected.add(i)
-
-    selected = np.array(list(selected))
+    selected = np.concatenate((elite_idx, order))
+    #print(selected)
 
     # CRITICAL: copy survivors into first half
     new_population = population.copy()
     new_factorial_cost = factorial_cost.copy()
-    new_population[:keep_n] = population[selected]
-    new_factorial_cost[:keep_n] = factorial_cost[selected]
+    new_population[:keep_n] = population[selected[:keep_n]]
+    new_factorial_cost[:keep_n] = factorial_cost[selected[:keep_n]]
 
     return new_population, new_factorial_cost
 
@@ -314,7 +311,6 @@ def semfo(functions, config, callback=None):
         for sf in range(K):
             for i in range(2 * N):
                 factorial_cost[i, sf] = functions[sf](population[i])
-        #factorial_cost[N:] = np.inf # for fairness, only consider top N individuals 
         '''
         # adaptive threshold on weight coefficients and SESiL mating
         genotype_div = np.mean(np.std(population, axis=0))
@@ -358,7 +354,7 @@ def semfo(functions, config, callback=None):
         #print(w1)
         #print(w2)
 
-        factorial_cost[N:] = 0.0 # for fairness, only consider top N individuals
+        #factorial_cost[N:] = 0.0 # for fairness, only consider top N individuals
         pairs, loners = mate_with_population_info(
                                             N,
                                             factorial_cost, 
