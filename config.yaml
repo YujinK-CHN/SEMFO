@@ -1,5 +1,5 @@
 # shared hyperparameters
-repeat: 1
+repeat: 9
 pop_size: 16
 num_iter: 5000
 sbxdi: 15
@@ -23,7 +23,7 @@ window: 5
 generalist_trigger: 5000
 specialist_trigger: 50
 # rank-aware directed mutation. Better generalization but hurt diversity.
-enable_semfo_mutatation: False
+enable_semfo_mutation: False
 # directed solution mapping
 biased_task: 3  # int or None
 bias_strength: 1.0

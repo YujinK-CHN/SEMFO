@@ -10,7 +10,7 @@ def semfo_loner_mutate(x_i, population, factorial_cost, sbxdi, pswap, pmdi, alph
     SEMFO loner mutation (corrected):
 
     1. For each task k:
-       - compute score_{i,k} = rank_{i,k} + 0.3 * mean_rank_i
+       - compute score_{i,k} = rank_{i,k} + alpha * mean_rank_i
        - pick best agent for that task based on this score
     2. Collect K agents → mating_range
     3. Uniformly sample one agent
@@ -270,7 +270,7 @@ def semfo(functions, config, callback=None):
     window = config['window']
     generalist_trigger = config['generalist_trigger']
     specialist_trigger = config['specialist_trigger']
-    enable_semfo_mutatation = config['enable_semfo_mutatation']
+    enable_semfo_mutatation = config['enable_semfo_mutation']
     biased_task = config["biased_task"]  # int or None
     bias_strength = config.get("bias_strength", 1.0)
 
