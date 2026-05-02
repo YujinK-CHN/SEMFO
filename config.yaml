@@ -24,3 +24,6 @@ generalist_trigger: 5000
 specialist_trigger: 50
 # rank-aware directed mutation. Better generalization but hurt diversity.
 enable_semfo_mutatation: False
+# directed solution mapping
+biased_task: 3  # int or None
+bias_strength: 1.0

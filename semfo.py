@@ -228,12 +228,15 @@ def mate_with_population_info(
                     threshold=0.5,
                     weight_extra=0.9, 
                     weight_common=0.1,
-                    max_attempts=100):
+                    max_attempts=100,
+                    biased_task=None,
+                    bias_strength=1.0):
     
     # Build directional score matrix
     ranks = np.argsort(np.argsort(factorial_cost, axis=0), axis=0) + 1
     fitness_matrix = 1 / ranks
-    #print(fitness_matrix[:3])
+    if biased_task is not None:
+        fitness_matrix[:, biased_task] *= (1.0 + bias_strength)
     scores = build_score_matrix(
                         N,
                         fitness_matrix, 
@@ -268,6 +271,8 @@ def semfo(functions, config, callback=None):
     generalist_trigger = config['generalist_trigger']
     specialist_trigger = config['specialist_trigger']
     enable_semfo_mutatation = config['enable_semfo_mutatation']
+    biased_task = config["biased_task"]  # int or None
+    bias_strength = config.get("bias_strength", 1.0)
 
     # initialize
     population = np.random.rand(2 * N, D)
@@ -326,13 +331,13 @@ def semfo(functions, config, callback=None):
         
         if mode=="generalist" and count==specialist_trigger:
             mode = "specialist"
-            w1 = 0.1
-            w2 = 0.9
+            w1 = 0.0
+            w2 = 1.0
             count = 0
         elif mode=="specialist" and count==generalist_trigger:
             mode = "generalist"
-            w1 = 0.9
-            w2 = 0.1
+            w1 = 1.0
+            w2 = 0.0
             count = 0
 
         #factorial_cost[N:] = 0.0 # for fairness, only consider top N individuals
@@ -342,7 +347,9 @@ def semfo(functions, config, callback=None):
                                             threshold=tau, 
                                             weight_extra=w1, 
                                             weight_common=w2,
-                                            max_attempts=max_attempts)
+                                            max_attempts=max_attempts,
+                                            biased_task=biased_task,
+                                            bias_strength=bias_strength)
         #print(len(pairs))
         #print(len(loners))
 
