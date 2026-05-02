@@ -265,7 +265,8 @@ def semfo(functions, config, callback=None):
     alpha = config['alpha']
     max_attempts = config['max_attempts']
     window = config['window']
-    trigger = config['trigger_weight']
+    generalist_trigger = config['generalist_trigger']
+    specialist_trigger = config['specialist_trigger']
     enable_semfo_mutatation = config['enable_semfo_mutatation']
 
     # initialize
@@ -320,23 +321,19 @@ def semfo(functions, config, callback=None):
         
         if mode=="generalist" and div > np.mean(div_history):
             count += 1
-        if mode=="specialist" and div < np.mean(div_history):
+        elif mode=="specialist" and div < np.mean(div_history):
             count += 1
         
-        if count > trigger:
-            if mode=="generalist":
-                mode = "specialist"
-                w1 = 0.1
-                w2 = 0.9
-                count = 0
-            if mode=="specialist":
-                mode = "generalist"
-                w1 = 0.9
-                w2 = 0.1
-                count = 0
-
-        #print(w1)
-        #print(w2)
+        if mode=="generalist" and count==specialist_trigger:
+            mode = "specialist"
+            w1 = 0.1
+            w2 = 0.9
+            count = 0
+        elif mode=="specialist" and count==generalist_trigger:
+            mode = "generalist"
+            w1 = 0.9
+            w2 = 0.1
+            count = 0
 
         #factorial_cost[N:] = 0.0 # for fairness, only consider top N individuals
         pairs, loners = mate_with_population_info(

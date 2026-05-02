@@ -1,6 +1,6 @@
 # shared hyperparameters
 repeat: 1
-pop_size: 4
+pop_size: 16
 num_iter: 5000
 sbxdi: 15
 pmdi: 15
@@ -20,6 +20,7 @@ max_attempts: 50
 # adaptive mode threshold: diversity avg range, increase for considering longer history.
 window: 5
 # how many iterations on-hold to enable specialist mode.
-trigger_weight: 50
+generalist_trigger: 5000
+specialist_trigger: 50
 # rank-aware directed mutation. Better generalization but hurt diversity.
 enable_semfo_mutatation: False
