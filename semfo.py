@@ -340,7 +340,7 @@ def semfo(functions, config, callback=None):
             w2 = 0.0
             count = 0
 
-        #factorial_cost[N:] = 0.0 # for fairness, only consider top N individuals
+        #factorial_cost[N:] = 0.0 # for fairness, only consider top N individuals, not necessary.
         pairs, loners = mate_with_population_info(
                                             N,
                                             factorial_cost, 
