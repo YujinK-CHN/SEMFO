@@ -164,5 +164,7 @@ the non-shared parameters of different task. That's why our method can still win
 task with best individual evaluation.
 CI+LS: Ackley and Schwefel. NI+MS: Griewank. This three tasks could be very different than the others.
 
------------------------------------------------------------------- 2026-04-28 v5 
+------------------------------------------------------------------ 2026-05-03 v5 biased finalize
 
+You can control the mating biased through biased_taskhyperparameter. However, we need to increase tau
+(increase mating standard) and reduce generalization ability through alpha.
