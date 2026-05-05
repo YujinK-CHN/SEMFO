@@ -19,7 +19,7 @@ def main():
   func_high_similarity = func4 + func5
 
   for exp_id in range(config['repeat']):
-    
+    '''
     print('[+] EA - %d/%d' % (exp_id, config['repeat']))
     cea(func_high_similarity, config, callback)
   
@@ -30,8 +30,8 @@ def main():
     mfeaii(func_high_similarity, config, callback)
     '''
     print('[+] SEMFO - %d/%d' % (exp_id, config['repeat']))
-    semfo(func_high_similarity, config, callback)
-    '''
+    semfo(func_low_similarity, config, callback)
+    
 
 if __name__ == '__main__':
   main()
