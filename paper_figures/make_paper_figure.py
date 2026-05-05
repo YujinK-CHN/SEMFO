@@ -107,6 +107,7 @@ def plot_results(base_dir, column, mode=None, shade=None):
         plt.yscale("linear")   
 
     # plt.grid(True)
+    plt.legend(fontsize=24)
     plt.tight_layout()
     
     # ===== SAVE PDF INSTEAD OF SHOW =====
@@ -116,7 +117,7 @@ def plot_results(base_dir, column, mode=None, shade=None):
 
 
 if __name__ == "__main__":
-    base_dir = "general_performance/results"  # root folder
+    base_dir = "task_biased/results"  # root folder
     '''
     #column = input("Enter column name (e.g., fitness_avg): ")
     column = "min_fitness_task_0"
@@ -132,7 +133,7 @@ if __name__ == "__main__":
     column = "min_fitness_task_5"
     plot_results(base_dir, column, mode="log", shade="variance")
     '''
-    
+    '''
     column = "fitness_task_0"
     plot_results(base_dir, column, mode="log", shade="variance")
     column = "fitness_task_1"
@@ -146,6 +147,7 @@ if __name__ == "__main__":
     column = "fitness_task_5"
     plot_results(base_dir, column, mode="log", shade="variance")
     
-
+    '''
     column = "diversity"
     plot_results(base_dir, column, shade="variance")
+    

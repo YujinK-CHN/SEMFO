@@ -290,7 +290,7 @@ def semfo(functions, config, callback=None):
     # generate unique filename
     while True:
         rand_code = ''.join(random.choices(string.ascii_lowercase + string.digits, k=6))
-        filename = f"outputs/results/CIMS_CILS_NIMS/semfo/semfo_{rand_code}.csv"
+        filename = f"outputs/results/CIHS_NIHS/semfo/semfo_{rand_code}.csv"
         
         if not os.path.exists(filename):
             break  # found unused name
@@ -331,13 +331,13 @@ def semfo(functions, config, callback=None):
         
         if mode=="generalist" and count==specialist_trigger:
             mode = "specialist"
-            w1 = 0.0
-            w2 = 1.0
+            w1 = 0.1
+            w2 = 0.9
             count = 0
         elif mode=="specialist" and count==generalist_trigger:
             mode = "generalist"
-            w1 = 1.0
-            w2 = 0.0
+            w1 = 0.9
+            w2 = 0.1
             count = 0
 
         #factorial_cost[N:] = 0.0 # for fairness, only consider top N individuals, not necessary.

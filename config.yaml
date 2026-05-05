@@ -1,6 +1,6 @@
 # shared hyperparameters
-repeat: 10
-pop_size: 16
+repeat: 30
+pop_size: 4
 num_iter: 5000
 sbxdi: 15
 pmdi: 15
@@ -14,16 +14,16 @@ rmp: 0.3
 # mating threshold for known skill
 tau: 0.5
 # (optional) control generalization level in ranking
-alpha: 0.0
+alpha: 0.3
 # bidirectional acceptance mating attempts
 max_attempts: 50
 # adaptive mode threshold: diversity avg range, increase for considering longer history.
 window: 5
 # how many iterations on-hold to enable specialist mode.
 generalist_trigger: 5000
-specialist_trigger: 5
+specialist_trigger: 50
 # rank-aware directed mutation. Better generalization but hurt diversity.
 enable_semfo_mutation: False
 # directed solution mapping
-biased_task: 3  # int or None
+biased_task: None  # int or None
 bias_strength: 1.0

@@ -111,8 +111,8 @@ def plot_results(base_dir, column, mode=None, shade=None):
 
 
 if __name__ == "__main__":
-    base_dir = "outputs/results/CIMS_CILS_NIMS"  # root folder
-    '''
+    base_dir = "outputs/results/CIHS_NIHS"  # root folder
+    
     #column = input("Enter column name (e.g., fitness_avg): ")
     column = "min_fitness_task_0"
     plot_results(base_dir, column, mode="log", shade="variance")
@@ -140,7 +140,7 @@ if __name__ == "__main__":
     plot_results(base_dir, column, mode="log", shade="variance")
     column = "fitness_task_5"
     plot_results(base_dir, column, mode="log", shade="variance")
-    
+    '''
 
     column = "diversity"
     plot_results(base_dir, column, shade="variance")
