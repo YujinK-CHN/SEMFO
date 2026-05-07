@@ -107,7 +107,7 @@ def plot_results(base_dir, column, mode=None, shade=None):
         plt.yscale("linear")   
 
     # plt.grid(True)
-    plt.legend(fontsize=8)
+    #plt.legend(fontsize=20)
     plt.tight_layout()
     
     # ===== SAVE PDF INSTEAD OF SHOW =====
@@ -117,8 +117,8 @@ def plot_results(base_dir, column, mode=None, shade=None):
 
 
 if __name__ == "__main__":
-    base_dir = "ranking/results"  # root folder
-    ''''''
+    base_dir = "ablation_mode_switch/results"  # root folder
+    
     #column = input("Enter column name (e.g., fitness_avg): ")
     column = "min_fitness_task_0"
     plot_results(base_dir, column, mode="log", shade="variance")
@@ -133,7 +133,7 @@ if __name__ == "__main__":
     column = "min_fitness_task_5"
     plot_results(base_dir, column, mode="log", shade="variance")
     
-    
+    ''''''
     column = "fitness_task_0"
     plot_results(base_dir, column, mode="log", shade="variance")
     column = "fitness_task_1"
