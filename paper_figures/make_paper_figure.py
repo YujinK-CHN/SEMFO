@@ -29,7 +29,7 @@ def load_algorithm_data(algo_path, column):
     return all_runs
 
 
-def plot_results(base_dir, column, mode=None, shade=None):
+def plot_results(base_dir, column, mode=None, shade=None, output_dir=None, show_legend=True):
     plt.figure()
 
     for algo in os.listdir(base_dir):
@@ -52,7 +52,11 @@ def plot_results(base_dir, column, mode=None, shade=None):
         mean_curve = np.mean(all_runs, axis=0)
         x = np.arange(len(mean_curve))
 
-        plt.plot(x, mean_curve, label=algo)
+        # rasterized: these curves have thousands of points (one per
+        # generation) which, kept as vector paths, is what was blowing up
+        # the PDF sizes. Rasterizing the data layers keeps axes/labels/text
+        # crisp vector while the curve itself becomes a lightweight bitmap.
+        plt.plot(x, mean_curve, label=algo, rasterized=True)
 
         # ===== SHADING OPTIONS =====
         if shade == "variance":
@@ -60,7 +64,7 @@ def plot_results(base_dir, column, mode=None, shade=None):
             lower = mean_curve - std_curve
             upper = mean_curve + std_curve
 
-            plt.fill_between(x, lower, upper, alpha=0.2)
+            plt.fill_between(x, lower, upper, alpha=0.2, rasterized=True)
 
         elif shade == "min_max_generation":
             min_runs = []
@@ -93,7 +97,7 @@ def plot_results(base_dir, column, mode=None, shade=None):
 
                 x_shade = np.arange(len(avg_min))
 
-                plt.fill_between(x_shade, avg_min, avg_max, alpha=0.2)
+                plt.fill_between(x_shade, avg_min, avg_max, alpha=0.2, rasterized=True)
 
     plt.xlabel("Generation")
 
@@ -107,12 +111,15 @@ def plot_results(base_dir, column, mode=None, shade=None):
         plt.yscale("linear")   
 
     # plt.grid(True)
-    #plt.legend(fontsize=20)
+    if show_legend:
+        plt.legend()
     plt.tight_layout()
-    
+
     # ===== SAVE PDF INSTEAD OF SHOW =====
-    out_path = os.path.join(OUTPUT_DIR, f"{column}.pdf")
-    plt.savefig(out_path, bbox_inches="tight")
+    target_dir = output_dir or OUTPUT_DIR
+    os.makedirs(target_dir, exist_ok=True)
+    out_path = os.path.join(target_dir, f"{column}.pdf")
+    plt.savefig(out_path, bbox_inches="tight", dpi=200)
     plt.close()
 
 
