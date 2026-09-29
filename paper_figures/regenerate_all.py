@@ -28,6 +28,7 @@ NO_LEGEND_DIRS = {
     "task_biased/pdf-avg",
     "task_biased/pdf-best",
     "ranking/pdf",
+    "ablation_mating/pdf",
 }
 
 
