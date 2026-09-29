@@ -374,11 +374,15 @@ def semfo(functions, config, callback=None):
                 c = mutate(p, pmdi)
             population[index+k, :] = c[:]
 
-        ####################### SEMFO evaluation ####################### 
+        ####################### SEMFO evaluation #######################
 
         # ------ evaluate each agent on each task ------
+        # population[0:N] are survivors carried over unchanged from last
+        # generation's semfo_survival(); their factorial_cost is already
+        # known and re-evaluating them is redundant (functions are pure).
+        # Only the N new offspring in population[N:2N] need evaluating.
         for sf in range(K):
-            for i in range(2 * N):
+            for i in range(N, 2 * N):
                 factorial_cost[i, sf] = functions[sf](population[i])
 
         # optimization info
