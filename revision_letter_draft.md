@@ -156,24 +156,39 @@ individual is elite on more than one task.
 > timeline of this revision."
 
 ### R2.6 — No numerical tables/stats/rankings; task-bias experiment isn't automatic discovery
-**Status: Partially addressed.**
+**Status: Partially addressed — one table done, the main-comparison table still open.**
 - Task-bias reframing: added to end of Section 4.3: "This mechanism demonstrates
   explicit, user-controllable transfer bias rather than automatic identification of
   beneficial transfer; the latter — e.g., inferring $\epsilon$ from observed task
   correlation — is left to future work."
-- **Numerical results table: NOT YET GENERATED.** This was offered (final-generation
-  mean±std per task per method, from the existing 30-run CSVs, no new experiments
-  needed) but deferred — you said "not now" before this letter draft. This is the most
-  quantifiable, easiest-to-satisfy part of R2.6 and is still open. Recommend doing this
-  before submission if at all possible — a reviewer re-reading a revision letter that
-  says "see Table X" without the table lands much worse than not mentioning it at all.
+- **Done:** Figure 5 (Section 4.5, ranking-vs-cost-threshold ablation) replaced
+  entirely with a numerical table — final-generation best-individual and
+  population-average cost (mean $\pm$ std over 30 runs), one row pair per method per
+  task, best per task/metric in bold (`paper_figures/ranking/ranking_table.tex`,
+  generated from the existing 30-run CSVs, no new experiments). The accompanying prose
+  now cites concrete numbers instead of pointing at a figure: SEMFO-rank 0.5 matches
+  or beats every cost-based threshold on 4 of 6 tasks for both metrics, and the
+  best cost threshold is inconsistent across tasks ($\tau=0.06$ best on T$_4$,
+  $\tau=0.1$ best on T$_5$) — directly supporting the "cost-based requires fragile
+  calibration" argument with data rather than a qualitative read of overlapping curves.
+- **Still NOT DONE:** the *main* results table (Figure 1 / `general_performance`
+  comparison against CEA/MFEA/MFEA-II) is still only shown as curves. Same bounded
+  approach would apply — final-generation mean±std per task per method from existing
+  CSVs, no new runs. This is the larger and more central of the two "add a table"
+  asks and is still open.
 
-> *Draft response (only use once the table exists):* "We have reframed the task-bias
-> experiment to explicitly state it demonstrates controllable, not automatically
-> discovered, transfer bias (Section 4.3). We have also added Table X, reporting
-> final-generation best-individual cost (mean $\pm$ std over 30 runs) for every method
-> on every task, addressing the request for numerical results alongside the existing
-> convergence curves."
+> *Draft response:* "We have reframed the task-bias experiment to explicitly state it
+> demonstrates controllable, not automatically discovered, transfer bias (Section 4.3).
+> We have also replaced Figure 5 with Table~\ref{tab:ranking}, reporting
+> final-generation best-individual and population-average cost (mean $\pm$ std over 30
+> runs) for every mate-selection threshold strategy on every task, and revised the
+> accompanying text to cite these numbers directly rather than describing the curves
+> qualitatively."
+>
+> *(If the main-comparison table is also added before submission, append:)* "We have
+> additionally added Table~Y, reporting the same statistics for the main comparison
+> against CEA, MFEA, and MFEA-II (Figure 1), addressing the request for numerical
+> results alongside convergence curves throughout the paper."
 
 ---
 
@@ -193,4 +208,5 @@ individual is elite on more than one task.
 | R2.4 | Larger/real-world task sets | **Not done** — rebuttal text only |
 | R2.5 | More EMTO baselines | **Not done** — rebuttal text only |
 | R2.6a | Task-bias reframing | Done |
-| R2.6b | Numerical results table | **Not done** — still offered, not generated |
+| R2.6b | Ranking-ablation table (replaces Figure 5) | Done |
+| R2.6c | Main-comparison numerical table (Figure 1 stats) | **Not done** — still offered, not generated |
