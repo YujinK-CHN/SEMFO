@@ -10,6 +10,7 @@ general_performance/results/ (S_low, 6 tasks) and func_high_similarity/results/
 (S_high, 4 tasks).
 """
 import os
+import math
 import pandas as pd
 import numpy as np
 
@@ -48,8 +49,18 @@ def build(benchmark_folder, k, column_prefix):
     return rows
 
 
+def sigfig_fixed(value, sig):
+    """Round to `sig` significant figures, always rendered as a fixed (non-
+    scientific) decimal -- e.g. 2.6e+02 -> "260" instead of "2.6e+02"."""
+    if value == 0:
+        return "0"
+    magnitude = math.floor(math.log10(abs(value)))
+    decimals = max(sig - 1 - magnitude, 0)
+    return f"{value:.{decimals}f}"
+
+
 def fmt(mean, std):
-    return f"{mean:.3g} $\\pm$ {std:.2g}"
+    return f"{sigfig_fixed(mean, 3)} $\\pm$ {sigfig_fixed(std, 2)}"
 
 
 def to_latex():
