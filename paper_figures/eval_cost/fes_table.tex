@@ -15,9 +15,8 @@
 % class to support floats, true for IEEEtran/ACM/etc.). Needs \usepackage{
 % booktabs} for \toprule/\midrule/\bottomrule and \usepackage{multirow} for
 % the grouped Benchmark column -- almost certainly already loaded, but add
-% them if the build complains they're undefined. \resizebox forces the
-% table to fit exactly within \textwidth no matter the column width, so it
-% cannot overflow into surrounding text.
+% them if the build complains they're undefined. No explicit size/width
+% commands -- left to the AAMAS template's own table formatting.
 \begin{table*}[t]
 \centering
 \caption{Function-evaluation (FE) cost per generation and over the full
@@ -30,7 +29,6 @@ cached across generations rather than re-evaluated). SEMFO (canonical) is
 the ablation in Section~4/Figure~4 and has identical evaluation cost to
 bidirectional SEMFO, since only the mate-selection step differs.}
 \label{tab:fes_cost}
-\resizebox{\textwidth}{!}{%
 \begin{tabular}{llccc}
 \toprule
 Benchmark & Method & FEs / gen & Total FEs ($T=5000$) & Overhead \\
@@ -44,6 +42,5 @@ Benchmark & Method & FEs / gen & Total FEs ($T=5000$) & Overhead \\
   & CEA / MFEA / MFEA-II  & $N = 16$           & $80{,}032$  & $1\times$ \\
   & SEMFO (bidirectional) & $N\!\times\!K = 64$ & $320{,}128$ & $4\times$ \\
 \bottomrule
-\end{tabular}%
-}
+\end{tabular}
 \end{table*}

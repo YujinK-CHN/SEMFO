@@ -49,7 +49,6 @@ def to_latex_combined(best_rows, avg_rows, caption, label):
     lines.append(r"\centering")
     lines.append(r"\caption{%s}" % caption)
     lines.append(r"\label{%s}" % label)
-    lines.append(r"\resizebox{\textwidth}{!}{%")
     lines.append(r"\begin{tabular}{ll" + "c" * K + "}")
     lines.append(r"\toprule")
     header = "Method & Metric & " + " & ".join(f"T$_{{{k+1}}}$" for k in range(K)) + r" \\"
@@ -91,8 +90,7 @@ def to_latex_combined(best_rows, avg_rows, caption, label):
         lines.append(r"\addlinespace")
 
     lines.append(r"\bottomrule")
-    lines.append(r"\end{tabular}%")
-    lines.append(r"}")
+    lines.append(r"\end{tabular}")
     lines.append(r"\end{table*}")
     return "\n".join(lines)
 
