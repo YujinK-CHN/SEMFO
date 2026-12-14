@@ -6,19 +6,29 @@ over the shared search space [0, 1]^50. Every task has minimum cost 0.
                      Optima: ci/pi/ni = complete/partial/no intersection.
                      Landscapes: hs/ms/ls = high/medium/low similarity.
   shift_none ... shift_large
-                     six tasks that are the same in all four sets except for
+                     seven tasks that are the same in all four sets except for
                      how far apart their optima are (see _shift).
 """
 import numpy as np
 
 from mtsoo import CI_HS, CI_MS, CI_LS, PI_HS, PI_MS, PI_LS, NI_HS, NI_MS, NI_LS
-from mtsoo.functions import sphere, rosenbrock, ackley, rastrigin, griewank, weierstrass
+from mtsoo.functions import sphere, rosenbrock, ackley, rastrigin, griewank, weierstrass, schwefel
 
 DIM = 50
 SHIFT_INSTANCE_SEED = 2017
+
+
+def bounded_schwefel(z):
+    """Schwefel on [-500, 500]. Outside, where the plain function drops below 0,
+    z is clipped and a quadratic penalty is added, so the minimum (0) stays unique."""
+    inside = np.clip(z, -500, 500)
+    return schwefel(inside) + 0.01 * np.sum((z - inside) ** 2)
+
+
 # function, width of its search range, position of its own optimum
 SHIFT_TASKS = [(sphere, 200, 0), (rosenbrock, 100, 1), (ackley, 100, 0),
-               (rastrigin, 100, 0), (griewank, 200, 0), (weierstrass, 1, 0)]
+               (rastrigin, 100, 0), (griewank, 200, 0), (weierstrass, 1, 0),
+               (bounded_schwefel, 1000, 420.9687)]
 # RMS distance per variable between the optima of two tasks (space width = 1)
 SHIFT_LEVELS = {'shift_none': 0.0, 'shift_small': 0.05, 'shift_medium': 0.15, 'shift_large': 0.30}
 
