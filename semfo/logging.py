@@ -2,10 +2,13 @@
 Per-run CSV log, one file per seed (seed<N>.csv), one row per logged generation:
 
     generation, fes,
-    fitness_task_k      population mean cost on task k
-    min_fitness_task_k  best cost on task k in the current population
+    fitness_task_k      mean cost on task k
+    min_fitness_task_k  best
     max_fitness_task_k  worst
     diversity
+
+One rule for every method: statistics are over the N survivors of the generation,
+and task k counts only individuals the method itself evaluated on task k.
 
 `fes` is the number of function evaluations used so far; plot against it, not
 against generation, because methods spend different amounts per generation.
@@ -17,11 +20,6 @@ import csv
 import os
 
 import numpy as np
-
-
-def score_all(population, functions):
-    """(population, task) cost matrix of every individual on every task."""
-    return np.array([[f(x) for f in functions] for x in population])
 
 
 class RunLogger:
@@ -36,8 +34,10 @@ class RunLogger:
                               + ['diversity'])
 
     def log_generation(self, t, fes, population, cost):
+        """cost: (N, K); inf where an individual was not evaluated on a task."""
+        cost = np.where(np.isinf(cost), np.nan, cost)
         spread = np.mean(np.std(population, axis=0))
-        self._writer.writerow([t, fes, *cost.mean(axis=0), *cost.min(axis=0), *cost.max(axis=0),
+        self._writer.writerow([t, fes, *np.nanmean(cost, axis=0), *np.nanmin(cost, axis=0), *np.nanmax(cost, axis=0),
                                spread / (1 + spread)])
         self._fh.flush()
 

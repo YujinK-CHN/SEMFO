@@ -2,8 +2,7 @@
 Function-evaluation budget: the common currency that makes methods comparable.
 
 One call of one task function on one solution costs 1. Methods evaluate through
-budget.functions, which counts; diagnostics for the log use budget.raw, which
-does not. A generation starts only if one the size of the last still fits, so
+budget.functions, which counts. A generation starts only if one the size of the last still fits, so
 the budget is never exceeded.
 """
 from tqdm import tqdm
@@ -12,7 +11,6 @@ from tqdm import tqdm
 class Budget:
 
     def __init__(self, functions, max_fes, log_points):
-        self.raw = functions
         self.functions = [self._counted(f) for f in functions]
         self.max_fes = max_fes
         self.used = 0

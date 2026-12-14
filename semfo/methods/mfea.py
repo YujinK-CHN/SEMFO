@@ -1,6 +1,5 @@
 from mtsoo import *
 
-from semfo.logging import score_all
 from semfo.registry import METHODS
 
 
@@ -93,5 +92,4 @@ def mfea(budget, config, logger):
     c2 = population[np.where(skill_factor == 1)][0]
 
     if budget.log_due():
-      # diagnostics only: score everyone on every task, not charged to the budget
-      logger.log_generation(t, budget.used, population, score_all(population, budget.raw))
+      logger.log_generation(t, budget.used, population[:N], factorial_cost[:N])

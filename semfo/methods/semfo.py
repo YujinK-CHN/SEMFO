@@ -346,8 +346,8 @@ def semfo(budget, config, logger):
             for i in range(N, 2 * N):
                 factorial_cost[i, sf] = functions[sf](population[i])
 
-        if budget.log_due():
-            logger.log_generation(t, budget.used, population, factorial_cost)
-
         # ------- SEMFO survival -------
         population, factorial_cost = semfo_survival(population, factorial_cost, alpha=alpha)
+
+        if budget.log_due():
+            logger.log_generation(t, budget.used, population[:N], factorial_cost[:N])
