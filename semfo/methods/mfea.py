@@ -92,4 +92,4 @@ def mfea(budget, config, logger):
     c2 = population[np.where(skill_factor == 1)][0]
 
     if budget.log_due():
-      logger.log_generation(t, budget.used, population[:N], factorial_cost[:N])
+      logger.log_generation(t, budget.used, population[:N], factorial_cost[:N], skill_factor[:N])

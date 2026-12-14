@@ -97,4 +97,4 @@ def mfeaii(budget, config, logger):
     scalar_fitness = scalar_fitness[sort_index]
 
     if budget.log_due():
-      logger.log_generation(t, budget.used, population[:N], factorial_cost[:N])
+      logger.log_generation(t, budget.used, population[:N], factorial_cost[:N], skill_factor[:N])

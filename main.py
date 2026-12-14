@@ -69,7 +69,7 @@ def prepare_round(args):
                 f'{shown}{more}. A round is one configuration: use another --exp-name, '
                 f'or --overwrite to replace it (removes its existing seeds).')
         for f in os.listdir(args.round_dir):
-            if f.startswith('seed') and f.endswith('.csv'):
+            if f.startswith('seed') and f.endswith(('.csv', '.npz')):
                 os.remove(os.path.join(args.round_dir, f))
     elif os.path.exists(seed_path) and not args.overwrite:
         if args.skip_finished:
@@ -82,7 +82,12 @@ def prepare_round(args):
         tmp = f'{round_path}.{os.getpid()}'
         with open(tmp, 'w', encoding='utf-8') as fh:
             json.dump(mine, fh, indent=2, sort_keys=True)
-        os.replace(tmp, round_path)
+        try:
+            os.replace(tmp, round_path)
+        except PermissionError:     # Windows: another seed is writing or reading it
+            os.remove(tmp)
+            if _read_round(round_path) != mine:
+                raise
     return True
 
 
@@ -99,7 +104,7 @@ def main(argv=None):
     np.random.seed(args.seed)
 
     budget = Budget(functions, args.fes_per_task * K, args.log_points)
-    logger = RunLogger(args.round_dir, args.seed, K)
+    logger = RunLogger(args.round_dir, args.seed, functions)
     method_fn = METHODS.get(args.method)
     config = to_method_config(args)
 
