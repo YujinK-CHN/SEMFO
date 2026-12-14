@@ -29,12 +29,12 @@ def canonical_pairing(N):
 
 
 @METHODS.register('semfo_canonical')
-def semfo_canonical(functions, config, callback=None, logger=None):
+def semfo_canonical(budget, config, logger):
     # unpacking hyper-parameters
+    functions = budget.functions
     K = len(functions)
-    N = config['pop_size'] * K
+    N = config['pop_size']
     D = config['dimension']
-    T = config['num_iter']
     sbxdi = config['sbxdi']
     pmdi = config['pmdi']
     alpha = config['alpha']
@@ -49,12 +49,7 @@ def semfo_canonical(functions, config, callback=None, logger=None):
             factorial_cost[i, sf] = functions[sf](population[i])
 
     # evolve
-    iterator = trange(T)
-    for t in iterator:
-
-        # Compute diversity (logged only; canonical mating doesn't use it)
-        genotype_div = np.mean(np.std(population, axis=0))
-        div = genotype_div / (1 + genotype_div)
+    for t in budget.generations():
 
         # ---- canonical (uniform random) mate selection ----
         pairs, loners = canonical_pairing(N)
@@ -85,21 +80,8 @@ def semfo_canonical(functions, config, callback=None, logger=None):
             for i in range(N, 2 * N):
                 factorial_cost[i, sf] = functions[sf](population[i])
 
-        # optimization info
-        message = {'algorithm': 'semfo_canonical', 'div: ': div}
-        results = get_global_optimization_results(t, population, factorial_cost, message)
-        if callback:
-            callback(results)
+        if budget.log_due():
+            logger.log_generation(t, budget.used, population, factorial_cost)
 
         # ------- SEMFO survival (unchanged from semfo.py) -------
         population, factorial_cost = semfo_survival(population, factorial_cost, alpha=alpha)
-
-        ####################### SEMFO evaluation #######################
-        fitness_values = [res.fun for res in results]
-        min_values = [res.min for res in results]
-        max_values = [res.max for res in results]
-        if logger:
-            logger.log_generation(t, fitness_values, min_values, max_values, div)
-
-        desc = 'gen:{} fitness:{} message:{}'.format(t, ' '.join('{:0.6f}'.format(res.min) for res in results), message)
-        iterator.set_description(desc)

@@ -8,7 +8,7 @@ never an edit to main.py.
     from semfo.registry import METHODS
 
     @METHODS.register('semfo')
-    def semfo(functions, config, callback=None, logger=None):
+    def semfo(budget, config, logger):
         ...
 """
 

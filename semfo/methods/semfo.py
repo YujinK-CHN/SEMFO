@@ -245,12 +245,12 @@ def mate_with_population_info(
 
 
 @METHODS.register('semfo')
-def semfo(functions, config, callback=None, logger=None):
+def semfo(budget, config, logger):
     # unpacking hyper-parameters
+    functions = budget.functions
     K = len(functions)
-    N = config['pop_size'] * K
+    N = config['pop_size']
     D = config['dimension']
-    T = config['num_iter']
     sbxdi = config['sbxdi']
     pmdi  = config['pmdi']
     pswap = config['pswap']
@@ -279,8 +279,7 @@ def semfo(functions, config, callback=None, logger=None):
     w1 = 0.9
     w2 = 0.1
     count = 0
-    iterator = trange(T)
-    for t in iterator:
+    for t in budget.generations():
 
         # Compute diversity
         genotype_div = np.mean(np.std(population, axis=0))
@@ -347,21 +346,8 @@ def semfo(functions, config, callback=None, logger=None):
             for i in range(N, 2 * N):
                 factorial_cost[i, sf] = functions[sf](population[i])
 
-        # optimization info
-        message = {'algorithm': 'semfo', 'div: ':div}
-        results = get_global_optimization_results(t, population, factorial_cost, message)
-        if callback:
-            callback(results)
+        if budget.log_due():
+            logger.log_generation(t, budget.used, population, factorial_cost)
 
         # ------- SEMFO survival -------
         population, factorial_cost = semfo_survival(population, factorial_cost, alpha=alpha)
-
-        ####################### SEMFO evaluation #######################
-        fitness_values = [res.fun for res in results]
-        min_values = [res.min for res in results]
-        max_values = [res.max for res in results]
-        if logger:
-            logger.log_generation(t, fitness_values, min_values, max_values, div)
-
-        desc = 'gen:{} fitness:{} message:{}'.format(t, ' '.join('{:0.6f}'.format(res.min) for res in results), message)
-        iterator.set_description(desc)

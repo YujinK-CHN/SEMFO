@@ -7,23 +7,23 @@
 # Four knobs, because only these change between runs of a suite:
 #
 #   --method      cea | mfea | mfeaii | semfo | semfo_canonical   (one per round)
-#   --benchmark   low_similarity | high_similarity
+#   --benchmark   ci_hs ... ni_ls | shift_none ... shift_large   (semfo/benchmarks.py)
 #   --seeds       comma-separated seeds
 #   --exp-name    results/<exp-name>/
 #
 # Everything else lives in config.py's defaults. Any unrecognised flag is
 # passed through to main.py unchanged, so a one-off override still works:
-#   bash run.sh --method semfo --seeds 0 --pop-size 16 --tau 0.3
+#   bash run.sh --method semfo --seeds 0 --pop-size 50 --tau 0.3
 #
 # Usage:
-#   bash run.sh --method semfo --benchmark low_similarity --seeds 0,1,2 --exp-name check
+#   bash run.sh --method semfo --benchmark ci_hs --seeds 0,1,2 --exp-name check
 #   bash run.sh --method semfo --seeds 0-29 --exp-name general_performance --run-mode parallel
 
 set -euo pipefail
 
 # ───────────────────────── the knobs ────────────────────────────────
 METHOD=""
-BENCHMARK="low_similarity"
+BENCHMARK="ci_hs"
 SEEDS="0"
 EXP_NAME="check"
 

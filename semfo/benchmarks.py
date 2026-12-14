@@ -1,31 +1,63 @@
 """
-Named benchmark presets, replacing the func_low_similarity / func_high_similarity
-lists that used to be hand-assembled inline in run.py.
+Named benchmarks. Each entry builds a list of cost functions, one per task,
+over the shared search space [0, 1]^50. Every task has minimum cost 0.
 
-Each preset is a list of cost functions (one per task) built from the MTSOO
-task classes in mtsoo.tasks. Add a new preset by adding a key here -- no other
-file needs to change.
+  ci_hs ... ni_ls    the nine CEC 2017 two-task problems (arXiv:1706.03470).
+                     Optima: ci/pi/ni = complete/partial/no intersection.
+                     Landscapes: hs/ms/ls = high/medium/low similarity.
+  shift_none ... shift_large
+                     six tasks that are the same in all four sets except for
+                     how far apart their optima are (see _shift).
 """
-from mtsoo import CI_HS, CI_MS, CI_LS, NI_HS, NI_MS
+import numpy as np
+
+from mtsoo import CI_HS, CI_MS, CI_LS, PI_HS, PI_MS, PI_LS, NI_HS, NI_MS, NI_LS
+from mtsoo.functions import sphere, rosenbrock, ackley, rastrigin, griewank, weierstrass
+
+DIM = 50
+SHIFT_INSTANCE_SEED = 2017
+# function, width of its search range, position of its own optimum
+SHIFT_TASKS = [(sphere, 200, 0), (rosenbrock, 100, 1), (ackley, 100, 0),
+               (rastrigin, 100, 0), (griewank, 200, 0), (weierstrass, 1, 0)]
+# RMS distance per variable between the optima of two tasks (space width = 1)
+SHIFT_LEVELS = {'shift_none': 0.0, 'shift_small': 0.05, 'shift_medium': 0.15, 'shift_large': 0.30}
 
 
-def _low_similarity():
-    # CI_MS + CI_LS + NI_MS: 3 task-pairs -> 6 tasks, K=6
-    return CI_MS().functions + CI_LS().functions + NI_MS().functions
+def shift_optima(distance):
+    """(K, DIM) optimum positions. The base point keeps every variable at least
+    0.1 away from the centre; each task then moves by +-distance/sqrt(2) per
+    variable, with orthogonal sign patterns, so all pairs are equally far apart."""
+    rng = np.random.default_rng(SHIFT_INSTANCE_SEED)
+    base = 0.5 + rng.choice([-1, 1], DIM) * rng.uniform(0.1, 0.25, DIM)
+    signs = np.empty((len(SHIFT_TASKS), DIM))
+    for k in range(len(SHIFT_TASKS)):
+        while True:     # any two patterns differ in exactly half of the variables
+            signs[k] = rng.choice([-1, 1], DIM)
+            if all(signs[k] @ signs[j] in (-2, 0, 2) for j in range(k)):
+                break
+    return base + signs * distance / np.sqrt(2)
 
 
-def _high_similarity():
-    # CI_HS + NI_HS: 2 task-pairs -> 4 tasks, K=4
-    return CI_HS().functions + NI_HS().functions
+def _shift(distance):
+    optima = shift_optima(distance)
+    rng = np.random.default_rng(SHIFT_INSTANCE_SEED + 1)
+
+    def task(f, width, own, optimum):
+        rotation = np.linalg.qr(rng.standard_normal((DIM, DIM)))[0]
+        return lambda x: f(rotation @ (width * (x - optimum)) + own)
+
+    return [task(*spec, o) for spec, o in zip(SHIFT_TASKS, optima)]
 
 
-BENCHMARK_PRESETS = {
-    'low_similarity': _low_similarity,
-    'high_similarity': _high_similarity,
-}
+CEC17 = {'ci_hs': CI_HS, 'ci_ms': CI_MS, 'ci_ls': CI_LS,
+         'pi_hs': PI_HS, 'pi_ms': PI_MS, 'pi_ls': PI_LS,
+         'ni_hs': NI_HS, 'ni_ms': NI_MS, 'ni_ls': NI_LS}
+
+BENCHMARK_GROUPS = {'cec17': list(CEC17), 'shift': list(SHIFT_LEVELS)}
+BENCHMARKS = BENCHMARK_GROUPS['cec17'] + BENCHMARK_GROUPS['shift']
 
 
 def make_benchmark(name):
-    if name not in BENCHMARK_PRESETS:
-        raise ValueError(f'Unknown benchmark {name!r}. Choose one of {sorted(BENCHMARK_PRESETS)}.')
-    return BENCHMARK_PRESETS[name]()
+    if name in CEC17:
+        return CEC17[name]().functions
+    return _shift(SHIFT_LEVELS[name])

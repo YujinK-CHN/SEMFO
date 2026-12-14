@@ -10,6 +10,8 @@ import argparse
 import json
 import os
 
+from semfo.benchmarks import BENCHMARKS
+
 
 # Settings that may differ between the seeds of one round: the seed itself
 # and where files go. Everything else defines the round (see main.py).
@@ -30,9 +32,8 @@ def build_parser():
     # ───────────────────────── run identity ─────────────────────────
     p.add_argument('--method', required=True,
                     help='Registered method name (see semfo.registry.METHODS).')
-    p.add_argument('--benchmark', default='low_similarity',
-                    choices=['low_similarity', 'high_similarity'],
-                    help='Named benchmark preset (semfo/benchmarks.py).')
+    p.add_argument('--benchmark', required=True, choices=BENCHMARKS,
+                    help='Named benchmark (semfo/benchmarks.py).')
     p.add_argument('--exp-name', default='check', help='Round name: results/<exp-name>/.')
     p.add_argument('--seed', type=int, default=0)
     p.add_argument('--results-dir', default='results')
@@ -40,9 +41,13 @@ def build_parser():
                     help='Replace an existing seed result instead of refusing to.')
 
     # ───────────────────────── shared hyper-parameters ───────────────
-    p.add_argument('--pop-size', type=int, default=4, dest='pop_size',
-                    help='Per-task population size; total N = pop_size * K.')
-    p.add_argument('--num-iter', type=int, default=5000, dest='num_iter')
+    p.add_argument('--pop-size', type=int, default=100, dest='pop_size',
+                    help='Total population size N, the same for every method (even number). Methods that '
+                         'need one subpopulation per task split it themselves.')
+    p.add_argument('--fes-per-task', type=int, default=50000, dest='fes_per_task',
+                    help='Budget: total function evaluations = fes_per_task * K, for every method.')
+    p.add_argument('--log-points', type=int, default=200, dest='log_points',
+                    help='Evenly spaced log rows per run (plus the final generation).')
     p.add_argument('--sbxdi', type=float, default=15)
     p.add_argument('--pmdi', type=float, default=15)
     p.add_argument('--pswap', type=float, default=0.5)
@@ -72,6 +77,8 @@ def build_parser():
 
 def parse_args(argv=None):
     args = build_parser().parse_args(argv)
+    if args.pop_size < 2 or args.pop_size % 2:
+        raise SystemExit('--pop-size must be an even number (parents are paired).')
     args.round_dir = os.path.join(args.results_dir, args.exp_name)
     return args
 

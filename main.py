@@ -1,7 +1,7 @@
 """
 Single entry point for every method.
 
-    python main.py --method semfo --benchmark low_similarity --seed 0 --exp-name check
+    python main.py --method semfo --benchmark ci_hs --seed 0 --exp-name check
 
 Normally invoked through run.sh.
 
@@ -15,21 +15,25 @@ Output: one folder per round (--exp-name), one CSV per seed.
     results/<exp-name>/
         round.json             every setting but the seed, paths and --overwrite
         config_seed<N>.json    every setting, for that seed
-        seed<N>.csv            generation, fitness_task_0..K-1, min_fitness_task_0..K-1,
-                                max_fitness_task_0..K-1, diversity -- one row per generation
+        seed<N>.csv            generation, fes, fitness_task_0..K-1, min_fitness_task_0..K-1,
+                                max_fitness_task_0..K-1, diversity -- --log-points rows
+
+Every method stops at the same number of function evaluations (semfo/budget.py).
 
 Note: the original run.py/config.yaml system never seeded numpy's RNG -- each
 repeat was pure randomness, not reproducible. --seed now actually seeds it
-(np.random.seed), so two runs with the same --seed and settings reproduce.
+(numpy and random), so two runs with the same --seed and settings reproduce.
 """
 import json
 import os
+import random
 
 import numpy as np
 
 from config import parse_args, round_settings, save_config, to_method_config
 import semfo.methods  # noqa: F401  (importing registers every method)
 from semfo.benchmarks import make_benchmark
+from semfo.budget import Budget
 from semfo.logging import RunLogger
 from semfo.registry import METHODS
 
@@ -82,18 +86,20 @@ def main(argv=None):
     prepare_round(args)
     save_config(args, os.path.join(args.round_dir, f'config_seed{args.seed}.json'))
 
+    random.seed(args.seed)      # semfo.probabilistic_choice falls back to random.choice
     np.random.seed(args.seed)
 
+    budget = Budget(functions, args.fes_per_task * K, args.log_points)
     logger = RunLogger(args.round_dir, args.seed, K)
     method_fn = METHODS.get(args.method)
     config = to_method_config(args)
 
     print(f'[semfo] {args.method} on {args.benchmark} (K={K}) '
-          f'pop_size={args.pop_size} num_iter={args.num_iter} seed={args.seed} '
+          f'pop_size={args.pop_size} max_fes={budget.max_fes} seed={args.seed} '
           f'-> {logger.path}', flush=True)
 
     try:
-        method_fn(functions, config, callback=None, logger=logger)
+        method_fn(budget, config, logger)
     finally:
         logger.close()
 

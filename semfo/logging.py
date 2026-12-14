@@ -1,22 +1,24 @@
 """
-Shared per-run CSV logger.
+Per-run CSV log, one file per seed (seed<N>.csv), one row per logged generation:
 
-Every method previously hand-rolled this block (random filename, header row,
-one writerow per generation) -- five near-identical copies. RunLogger is that
-block, written once. The schema is unchanged from the original CSVs:
+    generation, fes,
+    fitness_task_k      population mean cost on task k
+    min_fitness_task_k  best cost on task k in the current population
+    max_fitness_task_k  worst
+    diversity
 
-    generation, fitness_task_0..K, min_fitness_task_0..K, max_fitness_task_0..K, diversity
-
-so every existing paper_figures-style script that reads these columns via
-pandas keeps working unmodified.
-
-Filenames are now seed-deterministic (seed<N>.csv) instead of a random
-6-character hash, so a result file's origin is never ambiguous -- this is the
-main thing this module exists to fix, see main.py's round-conflict check for
-the other half.
+`fes` is the number of function evaluations used so far; plot against it, not
+against generation, because methods spend different amounts per generation.
 """
 import csv
 import os
+
+import numpy as np
+
+
+def score_all(population, functions):
+    """(population, task) cost matrix of every individual on every task."""
+    return np.array([[f(x) for f in functions] for x in population])
 
 
 class RunLogger:
@@ -26,16 +28,15 @@ class RunLogger:
         self.path = os.path.join(round_dir, f'seed{seed}.csv')
         self._fh = open(self.path, 'w', newline='')
         self._writer = csv.writer(self._fh)
-        header = (['generation']
-                  + [f'fitness_task_{i}' for i in range(K)]
-                  + [f'min_fitness_task_{i}' for i in range(K)]
-                  + [f'max_fitness_task_{i}' for i in range(K)]
-                  + ['diversity'])
-        self._writer.writerow(header)
+        self._writer.writerow(['generation', 'fes']
+                              + [f'{stat}fitness_task_{k}' for stat in ('', 'min_', 'max_') for k in range(K)]
+                              + ['diversity'])
 
-    def log_generation(self, t, fitness_values, min_values, max_values, diversity):
-        self._writer.writerow([t] + list(fitness_values) + list(min_values)
-                               + list(max_values) + [diversity])
+    def log_generation(self, t, fes, population, cost):
+        spread = np.mean(np.std(population, axis=0))
+        self._writer.writerow([t, fes, *cost.mean(axis=0), *cost.min(axis=0), *cost.max(axis=0),
+                               spread / (1 + spread)])
+        self._fh.flush()
 
     def close(self):
         self._fh.close()

@@ -1,15 +1,16 @@
 from mtsoo import *
 
+from semfo.logging import score_all
 from semfo.registry import METHODS
 
 
 @METHODS.register('mfeaii')
-def mfeaii(functions, config, callback=None, logger=None):
+def mfeaii(budget, config, logger):
   # unpacking hyper-parameters
+  functions = budget.functions
   K = len(functions)
-  N = config['pop_size'] * K
+  N = config['pop_size']
   D = config['dimension']
-  T = config['num_iter']
   sbxdi = config['sbxdi']
   pmdi  = config['pmdi']
   pswap = config['pswap']
@@ -34,8 +35,7 @@ def mfeaii(functions, config, callback=None, logger=None):
   factorial_cost = factorial_cost[sort_index]
 
   # evolve
-  iterator = trange(T)
-  for t in iterator:
+  for t in budget.generations():
     # permute current population
     permutation_index = np.random.permutation(N)
     population[:N] = population[:N][permutation_index]
@@ -97,24 +97,6 @@ def mfeaii(functions, config, callback=None, logger=None):
     c2 = population[np.where(skill_factor == 1)][0]
     scalar_fitness = scalar_fitness[sort_index]
 
-    # optimization info
-    # ------ evaluate each agent on each task ------
-    eval_factorial_cost = np.full([2 * N, K], np.inf)
-    for sf in range(K):
-      for i in range(2 * N):
-        eval_factorial_cost[i, sf] = functions[sf](population[i])
-    message = {'algorithm': 'mfeaii', 'rmp':round(rmp_matrix[0, 1], 1)}
-    results = get_global_optimization_results(t, population, eval_factorial_cost, message)
-    if callback:
-      callback(results)
-
-    fitness_values = [res.fun for res in results]
-    genotype_div = np.mean(np.std(population, axis=0))
-    div = genotype_div / (1 + genotype_div)
-    min_values = [res.min for res in results]
-    max_values = [res.max for res in results]
-    if logger:
-      logger.log_generation(t, fitness_values, min_values, max_values, div)
-
-    desc = 'gen:{} fitness:{} message:{}'.format(t, ' '.join('{:0.6f}'.format(res.min) for res in results), message)
-    iterator.set_description(desc)
+    if budget.log_due():
+      # diagnostics only: score everyone on every task, not charged to the budget
+      logger.log_generation(t, budget.used, population, score_all(population, budget.raw))
