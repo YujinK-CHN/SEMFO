@@ -1,83 +1,60 @@
 #!/usr/bin/env bash
 #
-# Local launcher: the seeds of one round (one method, one configuration, one
-# benchmark -> results/<exp-name>/, see main.py). Another method or
-# configuration is another round: run it again with another --exp-name.
+# Run every combination of methods, benchmarks and seeds, --jobs at a time.
+# Finished runs are skipped, so after an interruption run the same command again.
 #
-# Four knobs, because only these change between runs of a suite:
+#   --method      comma-separated: cea,mfea,mfeaii,semfo,semfo_canonical
+#   --benchmark   comma-separated names (semfo/benchmarks.py), or a group:
+#                 cec17 (9 problems) | shift (4 problems) | all
+#   --seeds       e.g. 0-29 or 0,1,2
+#   --exp-name    results go to results/<exp-name>/<method>/<benchmark>/seed<N>.csv
+#   --jobs        runs at the same time (default 1; each uses one CPU core)
 #
-#   --method      cea | mfea | mfeaii | semfo | semfo_canonical   (one per round)
-#   --benchmark   ci_hs ... ni_ls | shift_none ... shift_large   (semfo/benchmarks.py)
-#   --seeds       comma-separated seeds
-#   --exp-name    results/<exp-name>/
-#
-# Everything else lives in config.py's defaults. Any unrecognised flag is
-# passed through to main.py unchanged, so a one-off override still works:
-#   bash run.sh --method semfo --seeds 0 --pop-size 50 --tau 0.3
-#
-# Usage:
-#   bash run.sh --method semfo --benchmark ci_hs --seeds 0,1,2 --exp-name check
-#   bash run.sh --method semfo --seeds 0-29 --exp-name general_performance --run-mode parallel
+# Any other flag goes to main.py unchanged, for every run:
+#   bash run.sh --method cea,mfea --benchmark cec17 --seeds 0-29 --exp-name main --jobs 8
+#   bash run.sh --method semfo --benchmark ci_hs --seeds 0 --exp-name try --tau 0.3
 
 set -euo pipefail
 
-# ───────────────────────── the knobs ────────────────────────────────
-METHOD=""
-BENCHMARK="ci_hs"
-SEEDS="0"
-EXP_NAME="check"
+CEC17=ci_hs,ci_ms,ci_ls,pi_hs,pi_ms,pi_ls,ni_hs,ni_ms,ni_ls
+SHIFT=shift_none,shift_small,shift_medium,shift_large
 
-# ───────────────────────── run control ──────────────────────────────
-RUN_MODE="sequential"      # sequential | parallel
+METHODS="" BENCHMARKS="all" SEEDS="0" EXP_NAME="check" JOBS=1
 PYTHON="${PYTHON:-python}"
-PASSTHROUGH=()
+PASS=()
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --method)     METHOD="$2"; shift 2 ;;
-        --benchmark)  BENCHMARK="$2"; shift 2 ;;
+        --method)     METHODS="$2"; shift 2 ;;
+        --benchmark)  BENCHMARKS="$2"; shift 2 ;;
         --seeds)      SEEDS="$2"; shift 2 ;;
         --exp-name)   EXP_NAME="$2"; shift 2 ;;
-        --run-mode)   RUN_MODE="$2"; shift 2 ;;
-        *)            PASSTHROUGH+=("$1"); shift ;;
+        --jobs)       JOBS="$2"; shift 2 ;;
+        *)            PASS+=("$1"); shift ;;
     esac
 done
+[[ -n "$METHODS" ]] || { echo "Missing --method." >&2; exit 1; }
+case "$BENCHMARKS" in
+    cec17) BENCHMARKS="$CEC17" ;;
+    shift) BENCHMARKS="$SHIFT" ;;
+    all)   BENCHMARKS="$CEC17,$SHIFT" ;;
+esac
 
-if [[ -z "$METHOD" ]]; then
-    echo "Missing --method." >&2
-    exit 1
-fi
+SEED_LIST=()
+for part in ${SEEDS//,/ }; do
+    if [[ "$part" == *-* ]]; then SEED_LIST+=($(seq "${part%-*}" "${part#*-}")); else SEED_LIST+=("$part"); fi
+done
 
 cd "$(dirname "$0")"
+# One core per run: parallelism comes from --jobs, not from NumPy's threads.
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 
-# Expand "0-29" style ranges alongside plain comma lists.
-SEED_LIST=()
-IFS=',' read -ra PARTS <<< "$SEEDS"
-for part in "${PARTS[@]}"; do
-    if [[ "$part" == *-* ]]; then
-        lo="${part%-*}"; hi="${part#*-}"
-        for ((s = lo; s <= hi; s++)); do SEED_LIST+=("$s"); done
-    else
-        SEED_LIST+=("$part")
-    fi
-done
-
-pids=()
-for seed in "${SEED_LIST[@]}"; do
-    cmd=("$PYTHON" main.py --method "$METHOD" --benchmark "$BENCHMARK"
-         --seed "$seed" --exp-name "$EXP_NAME" "${PASSTHROUGH[@]+"${PASSTHROUGH[@]}"}")
-    echo ">> ${cmd[*]}"
-    if [[ "$RUN_MODE" == "parallel" ]]; then
-        log_dir="results/$EXP_NAME/logs"; mkdir -p "$log_dir"
-        "${cmd[@]}" > "$log_dir/seed${seed}.log" 2>&1 &
-        pids+=($!)
-    else
-        "${cmd[@]}"
-    fi
-done
-
-status=0
-for pid in "${pids[@]+"${pids[@]}"}"; do
-    wait "$pid" || status=1
-done
-exit $status
+for m in ${METHODS//,/ }; do
+    for b in ${BENCHMARKS//,/ }; do
+        for s in "${SEED_LIST[@]}"; do
+            echo "--method $m --benchmark $b --seed $s --exp-name $EXP_NAME/$m/$b"
+        done
+    done
+done | xargs -P "$JOBS" -L 1 "$PYTHON" main.py --skip-finished "${PASS[@]+"${PASS[@]}"}" \
+    && echo "[run] all runs finished" \
+    || { echo "[run] some runs FAILED (see above); run the same command again to retry them" >&2; exit 1; }

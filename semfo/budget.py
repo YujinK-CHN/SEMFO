@@ -31,7 +31,8 @@ class Budget:
 
     def generations(self):
         t = 0
-        with tqdm(total=self.max_fes, unit='FE', mininterval=5) as bar:
+        # disable=None: no progress bar when the output is a log file
+        with tqdm(total=self.max_fes, unit='FE', mininterval=5, disable=None) as bar:
             while True:
                 self._start = self.used
                 yield t

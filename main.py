@@ -52,6 +52,7 @@ def prepare_round(args):
 
     A round is one configuration (round.json); its seeds can be averaged.
     --overwrite replaces the round outright (all of its existing seeds).
+    Returns False if there is nothing to do (--skip-finished).
     """
     round_path = os.path.join(args.round_dir, ROUND_FILE)
     seed_path = os.path.join(args.round_dir, f'seed{args.seed}.csv')
@@ -71,11 +72,18 @@ def prepare_round(args):
             if f.startswith('seed') and f.endswith('.csv'):
                 os.remove(os.path.join(args.round_dir, f))
     elif os.path.exists(seed_path) and not args.overwrite:
+        if args.skip_finished:
+            return False
         raise SystemExit(f'{seed_path} already exists. Use --overwrite to replace it.')
 
     os.makedirs(args.round_dir, exist_ok=True)
-    with open(round_path, 'w', encoding='utf-8') as fh:
-        json.dump(mine, fh, indent=2, sort_keys=True)
+    if recorded != mine:
+        # several seeds may start at once: never leave a half-written round.json
+        tmp = f'{round_path}.{os.getpid()}'
+        with open(tmp, 'w', encoding='utf-8') as fh:
+            json.dump(mine, fh, indent=2, sort_keys=True)
+        os.replace(tmp, round_path)
+    return True
 
 
 def main(argv=None):
@@ -83,7 +91,8 @@ def main(argv=None):
     functions = make_benchmark(args.benchmark)
     K = len(functions)
 
-    prepare_round(args)
+    if not prepare_round(args):
+        return
     save_config(args, os.path.join(args.round_dir, f'config_seed{args.seed}.json'))
 
     random.seed(args.seed)      # semfo.probabilistic_choice falls back to random.choice
@@ -100,6 +109,7 @@ def main(argv=None):
 
     try:
         method_fn(budget, config, logger)
+        logger.finish()
     finally:
         logger.close()
 

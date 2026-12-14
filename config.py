@@ -15,7 +15,7 @@ from semfo.benchmarks import BENCHMARKS
 
 # Settings that may differ between the seeds of one round: the seed itself
 # and where files go. Everything else defines the round (see main.py).
-NOT_ROUND_SETTINGS = {'seed', 'round_dir', 'results_dir', 'overwrite'}
+NOT_ROUND_SETTINGS = {'seed', 'round_dir', 'results_dir', 'overwrite', 'skip_finished'}
 
 
 def _biased_task_type(value):
@@ -39,6 +39,8 @@ def build_parser():
     p.add_argument('--results-dir', default='results')
     p.add_argument('--overwrite', action='store_true',
                     help='Replace an existing seed result instead of refusing to.')
+    p.add_argument('--skip-finished', action='store_true', dest='skip_finished',
+                    help='Do nothing if this seed already has a result (used by run.sh to resume).')
 
     # ───────────────────────── shared hyper-parameters ───────────────
     p.add_argument('--pop-size', type=int, default=100, dest='pop_size',
