@@ -38,7 +38,8 @@ Every generation (N individuals, K tasks):
                    tasks goes only through generalists, and specialists take
                    it where generalists' children survive about as well as
                    their own (reputation: generalists supply transfer as a
-                   public good, and are rewarded with partners for it)
+                   public good, and are rewarded with partners for it).
+                   --no-reputation drops the extra candidate (ablation)
        generalist: mean over the partner's evaluated tasks of
                    weakness_a(k) * q_b(k), weakness = 1 - q_a (tasks the
                    chooser was not evaluated on count as fully weak), scaled
@@ -157,6 +158,7 @@ def semfo(budget, config, logger):
     threshold = config['skill_threshold']
     type_mutation = config['type_mutation']
     n_candidates = config['mate_candidates']
+    use_reputation = config['reputation']
 
     def evaluate(x, tasks):
         c = np.full(K, np.nan)
@@ -207,7 +209,7 @@ def semfo(budget, config, logger):
             cand = np.random.choice(others, min(n_candidates, len(others)), replace=False)
             pref = preference(a, cand, q, task, types)
             b = np.random.choice(cand[pref == pref.max()])
-            if types[a] == SPECIALIST and len(generalists):
+            if use_reputation and types[a] == SPECIALIST and len(generalists):
                 # one extra candidate: a random generalist, taken with probability rep / (rep + s(k))
                 g = np.random.choice(generalists)
                 rep = (kids_survived[g] + 2 * avg_survival) / (kids[g] + 2)
