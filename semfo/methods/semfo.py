@@ -26,8 +26,10 @@ Every generation (N individuals, K tasks):
      was evaluated on. N/2 choosers drawn WITH replacement in proportion to it;
      each looks at `mate_candidates` random others and takes the one its own
      type likes best (ties at random):
-       specialist: q_b on the chooser's task; candidates not evaluated on it
-                   are least preferred (all unknown -> random)
+       specialist: candidates only among those evaluated on the chooser's task
+                   (anyone, if there is no such other); q_b on that task.
+                   So specialists mate within their task, and transfer
+                   between tasks goes only through generalists
        generalist: mean over the partner's evaluated tasks of
                    weakness_a(k) * q_b(k), weakness = 1 - q_a (tasks the
                    chooser was not evaluated on count as fully weak), scaled
@@ -181,7 +183,10 @@ def semfo(budget, config, logger):
         children, child_types, child_tasks, child_eval, child_couple = [], [], [], [], []
         for a in choosers:
             others = np.delete(np.arange(N), a)
-            cand = np.random.choice(others, min(n_candidates, N - 1), replace=False)
+            if types[a] == SPECIALIST:    # a specialist only considers those evaluated on its task
+                on_task = others[~np.isnan(cost[others, task[a]])]
+                others = on_task if len(on_task) else others
+            cand = np.random.choice(others, min(n_candidates, len(others)), replace=False)
             pref = preference(a, cand, q, task, types)
             b = np.random.choice(cand[pref == pref.max()])
 
