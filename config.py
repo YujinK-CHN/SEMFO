@@ -82,6 +82,12 @@ def build_parser():
     p.add_argument('--generalist-share', type=float, default=0.5, dest='generalist_share',
                     help='Share of generalists in the initial population.')
 
+    # ───────────────────────── SEMFO3 ────────────────────────────────
+    p.add_argument('--mate-candidates', type=int, default=3, dest='mate_candidates',
+                    help='A chooser picks the partner its type likes best among this many random others.')
+    p.add_argument('--sbxdi-generalist', type=float, default=2, dest='sbxdi_generalist',
+                    help='SBX index for children made by generalists (specialists use --sbxdi).')
+
     return p
 
 
