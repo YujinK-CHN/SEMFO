@@ -1,5 +1,5 @@
 """
-SEMFO5: generalists and specialists as two strategies in one population.
+SEMFO: generalists and specialists as two strategies in one population.
 
   specialist  "deepen":  one task, evaluated only on it (1 evaluation); seeks
               partners strong on its task; its children are made with small
@@ -137,8 +137,8 @@ def generalist_tasks(t1, t2, K):
     return [t1, np.random.choice([k for k in range(K) if k != t1])]
 
 
-@METHODS.register('semfo5')
-def semfo5(budget, config, logger):
+@METHODS.register('semfo')
+def semfo(budget, config, logger):
     functions = budget.functions
     K = len(functions)
     N = config['pop_size']

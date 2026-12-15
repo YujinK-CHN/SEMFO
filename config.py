@@ -50,7 +50,7 @@ def build_parser():
     # ───────────────────────── MFEA ──────────────────────────────────
     p.add_argument('--rmp', type=float, default=0.3, help='Random mating probability (MFEA).')
 
-    # ───────────────────────── SEMFO5 ────────────────────────────────
+    # ───────────────────────── SEMFO ─────────────────────────────────
     p.add_argument('--skill-threshold', type=float, default=0.2, dest='skill_threshold',
                     help='Good at task k if (cost - best_k) / (median_k - best_k) <= this.')
     p.add_argument('--type-mutation', type=float, default=0.05, dest='type_mutation',
