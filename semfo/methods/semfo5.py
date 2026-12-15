@@ -1,24 +1,124 @@
 """
-SEMFO5: semfo4 with cheaper generalists.
+SEMFO5: generalists and specialists as two strategies in one population.
 
-  specialist  one task, evaluated only on it (1 evaluation)
-  generalist  evaluated on 2 tasks: its parents' tasks (a specialist parent's
-              own task, a generalist parent's best task); if both are the same,
-              that task plus a random other one (2 evaluations)
+  specialist  "deepen":  one task, evaluated only on it (1 evaluation); seeks
+              partners strong on its task; its children are made with small
+              crossover steps and swap variables only if both parents have
+              the same best task
+  generalist  "connect": evaluated on 2 tasks, its parents' tasks (a
+              specialist parent's own task, a generalist parent's best task;
+              if both are the same, that task plus a random other one), so it
+              directly tests whether transfer between them worked; seeks
+              partners strong where it is weak; its children are made with
+              larger crossover steps and always swap
 
-So a generalist child directly tests whether the transfer between its parents'
-tasks worked. Everything else is semfo4, except:
-  - a generalist's best task is its best among the tasks it was evaluated on
-  - in a generalist chooser's preference, tasks it was not evaluated on count
-    as fully weak (q = 0)
-  - initial generalists are evaluated on 2 random tasks
+Types are inherited and survival ignores them, so the share of each strategy
+follows how well its children survive, per evaluation spent.
+
+Every generation (N individuals, K tasks):
+  1. per task, ranks only among those evaluated on it, made relative:
+     rel = (rank - 1) / group size (0 = best); q = 1 - rel. Good at k: within
+     `skill_threshold` of the best, relative to best..median, among those
+     evaluated on k. Scarcity of k = 1 / number good at k, scaled to mean 1.
+     Best task: a specialist's own task; a generalist's best among the tasks
+     it was evaluated on.
+  2. attractiveness = mean of q(k) * scarcity(k) over the tasks the individual
+     was evaluated on. N/2 choosers drawn WITH replacement in proportion to it;
+     each looks at `mate_candidates` random others and takes the one its own
+     type likes best (ties at random):
+       specialist: q_b on the chooser's task; candidates not evaluated on it
+                   are least preferred (all unknown -> random)
+       generalist: mean over the partner's evaluated tasks of
+                   weakness_a(k) * q_b(k), weakness = 1 - q_a (tasks the
+                   chooser was not evaluated on count as fully weak), scaled
+                   to mean 1
+  3. two children per couple. Each child's type is set first: same-type
+     parents -> that type, G x S -> 50/50, then a `type_mutation` chance to
+     switch. Its type decides how it is made: SBX with index `sbxdi`
+     (specialist) or `sbxdi_generalist` (generalist), polynomial mutation,
+     variable swap always (generalist) or only if both parents have the same
+     best task (specialist). A child that becomes a specialist takes the
+     specialist parent's task; S x S with different tasks: either parent's
+     task at random; G x G: a random parent's best task.
+  4. children are evaluated on their tasks (see above); a generation that
+     does not fit the remaining budget is not run
+  5. survival over parents + children: each task's best (among those evaluated
+     on it), then quality = 1 - mean relative rank over the tasks the
+     individual is good at; those good at nothing last, by mean relative rank
+     over the tasks they were evaluated on. Ties at random.
+
+Initial population: random solutions, `generalist_share` of them generalists
+(evaluated on 2 random tasks), the specialists spread evenly over the tasks.
 """
 from mtsoo import *
 
 from semfo.registry import METHODS
-from semfo.methods.semfo2 import GENERALIST, SPECIALIST
-from semfo.methods.semfo3 import make_child
-from semfo.methods.semfo4 import attractiveness, survive
+
+GENERALIST, SPECIALIST = 1, 0
+
+
+def relative_ranks(cost):
+    """(n, K) relative rank per task among those evaluated on it (0 = best); nan where not evaluated."""
+    rel = np.full(cost.shape, np.nan)
+    for k in range(cost.shape[1]):
+        idx = np.flatnonzero(~np.isnan(cost[:, k]))
+        order = idx[np.argsort(cost[idx, k], kind='stable')]
+        rel[order, k] = np.arange(len(idx)) / len(idx)
+    return rel
+
+
+def profiles(cost, threshold):
+    """(n, K) bool: good at k, among those evaluated on k."""
+    known = ~np.isnan(cost)
+    prof = np.zeros(cost.shape, bool)
+    for k in range(cost.shape[1]):
+        c = cost[known[:, k], k]
+        best, spread = c.min(), np.median(c) - c.min()
+        if spread <= 0:                       # median == best: only the best cost counts
+            prof[known[:, k], k] = c <= best
+        else:
+            prof[known[:, k], k] = (c - best) / spread <= threshold
+    return prof
+
+
+def attractiveness(cost, threshold):
+    q = 1 - relative_ranks(cost)
+    holders = profiles(cost, threshold).sum(0)
+    scarcity = (1 / holders) / np.mean(1 / holders)
+    return np.nanmean(q * scarcity, axis=1), q
+
+
+def make_child(p1, p2, child_type, same_best_task, config):
+    """One child, made the way its own type makes children."""
+    sbxdi = config['sbxdi_generalist'] if child_type == GENERALIST else config['sbxdi']
+    c1, c2 = sbx_crossover(p1, p2, sbxdi)
+    c1, c2 = mutate(c1, config['pmdi']), mutate(c2, config['pmdi'])
+    if child_type == GENERALIST or same_best_task:
+        c1, c2 = variable_swap(c1, c2, config['pswap'])
+    return c1 if np.random.rand() < 0.5 else c2
+
+
+def survive(cost, N, threshold):
+    """Indices of the N survivors among the candidates (rows of cost, nan = not evaluated)."""
+    n, K = cost.shape
+    rel = relative_ranks(cost)
+    prof = profiles(cost, threshold)
+    n_prof = prof.sum(1)
+    r = np.where(prof, rel, 0).sum(1) / np.maximum(n_prof, 1)
+    score = np.where(n_prof > 0, 1 - r, -1 - np.nanmean(rel, axis=1))
+
+    elites = []
+    for k in range(K):    # each task's best among those evaluated on it, ties at random
+        best = np.flatnonzero(cost[:, k] == np.nanmin(cost[:, k]))
+        elites.append(np.random.choice(best))
+    chosen = list(dict.fromkeys(elites))
+    order = np.lexsort((np.random.rand(n), -score))    # by score, ties at random
+    for i in order:
+        if len(chosen) >= N:
+            break
+        if i not in chosen:
+            chosen.append(i)
+    return np.array(chosen)
 
 
 def preference(a, cand, q, task, types):

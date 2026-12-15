@@ -20,7 +20,7 @@ seed<N>.npz: the raw data (T logged generations, N individuals, K tasks):
     external_cost       (T, N, K)
     internal_cost       (T, N, K)  nan where the method did not evaluate that task
     skill_factor        (T, N)     only for methods that have one (mfea, mfeaii)
-    (method-specific)   e.g. semfo2: type (T, N), offspring_by_couple / successes_by_couple (T, 3)
+    (method-specific)   e.g. semfo5: type, task (T, N), offspring_by_couple / successes_by_couple (T, 3)
     final_population    (N, D)     the solutions of the last logged generation
 
 `fes` is the number of function evaluations used so far; plot against it, not

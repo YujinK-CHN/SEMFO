@@ -18,14 +18,6 @@ from semfo.benchmarks import BENCHMARKS
 NOT_ROUND_SETTINGS = {'seed', 'round_dir', 'results_dir', 'overwrite', 'skip_finished'}
 
 
-def _biased_task_type(value):
-    """Preserves the legacy sentinel: the string "None" means "no bias",
-    anything else is a task index. semfo.py compares against the string
-    "None" directly (a quirk of config.yaml's bare `None` -> PyYAML string,
-    not Python None -- kept as-is rather than silently "fixed")."""
-    return value if value == 'None' else int(value)
-
-
 def build_parser():
     p = argparse.ArgumentParser(description='SEMFO: run one method on one benchmark.')
 
@@ -58,31 +50,13 @@ def build_parser():
     # ───────────────────────── MFEA ──────────────────────────────────
     p.add_argument('--rmp', type=float, default=0.3, help='Random mating probability (MFEA).')
 
-    # ───────────────────────── SEMFO ─────────────────────────────────
-    p.add_argument('--tau', type=float, default=0.5, help='Mating threshold for known skill.')
-    p.add_argument('--alpha', type=float, default=0.3,
-                    help='Trade-off weight: survival score and loner-mutation ranking.')
-    p.add_argument('--max-attempts', type=int, default=50, dest='max_attempts',
-                    help='Bidirectional-matching retry cap per generation.')
-    p.add_argument('--window', type=int, default=5,
-                    help='Diversity history buffer size for the adaptive mode threshold.')
-    p.add_argument('--generalist-trigger', type=int, default=5000, dest='generalist_trigger')
-    p.add_argument('--specialist-trigger', type=int, default=50, dest='specialist_trigger')
-    p.add_argument('--enable-semfo-mutation', action='store_true', dest='enable_semfo_mutation',
-                    help='Rank-aware directed mutation for loners (better generalization, hurts diversity).')
-    p.add_argument('--biased-task', type=_biased_task_type, default='None', dest='biased_task',
-                    help='Task index to explicitly bias the mating preference, or "None".')
-    p.add_argument('--bias-strength', type=float, default=1.0, dest='bias_strength')
-
-    # ───────────────────────── SEMFO2 ────────────────────────────────
+    # ───────────────────────── SEMFO5 ────────────────────────────────
     p.add_argument('--skill-threshold', type=float, default=0.2, dest='skill_threshold',
                     help='Good at task k if (cost - best_k) / (median_k - best_k) <= this.')
     p.add_argument('--type-mutation', type=float, default=0.05, dest='type_mutation',
                     help='Probability that a child switches type (generalist <-> specialist).')
     p.add_argument('--generalist-share', type=float, default=0.5, dest='generalist_share',
                     help='Share of generalists in the initial population.')
-
-    # ───────────────────────── SEMFO3 ────────────────────────────────
     p.add_argument('--mate-candidates', type=int, default=3, dest='mate_candidates',
                     help='A chooser picks the partner its type likes best among this many random others.')
     p.add_argument('--sbxdi-generalist', type=float, default=2, dest='sbxdi_generalist',

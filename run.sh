@@ -3,7 +3,7 @@
 # Run every combination of methods, benchmarks and seeds, --jobs at a time.
 # Finished runs are skipped, so after an interruption run the same command again.
 #
-#   --method      comma-separated: cea,mfea,mfeaii,semfo,semfo_canonical
+#   --method      comma-separated: cea,mfea,mfeaii,semfo5
 #   --benchmark   comma-separated names (semfo/benchmarks.py), or a group:
 #                 cec17 (9 problems) | shift (4 problems) | all
 #   --seeds       e.g. 0-29 or 0,1,2
@@ -12,7 +12,7 @@
 #
 # Any other flag goes to main.py unchanged, for every run:
 #   bash run.sh --method cea,mfea --benchmark cec17 --seeds 0-29 --exp-name main --jobs 8
-#   bash run.sh --method semfo --benchmark ci_hs --seeds 0 --exp-name try --tau 0.3
+#   bash run.sh --method semfo5 --benchmark shift_none --seeds 0 --exp-name try --type-mutation 0.01
 
 set -euo pipefail
 
