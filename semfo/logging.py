@@ -20,6 +20,7 @@ seed<N>.npz: the raw data (T logged generations, N individuals, K tasks):
     external_cost       (T, N, K)
     internal_cost       (T, N, K)  nan where the method did not evaluate that task
     skill_factor        (T, N)     only for methods that have one (mfea, mfeaii)
+    (method-specific)   e.g. semfo2: type (T, N), offspring_by_couple / successes_by_couple (T, 3)
     final_population    (N, D)     the solutions of the last logged generation
 
 `fes` is the number of function evaluations used so far; plot against it, not
@@ -48,7 +49,7 @@ class RunLogger:
                               + [f'{stat}fitness_task_{k}' for stat in ('', 'min_', 'max_') for k in range(K)]
                               + ['diversity'])
 
-    def log_generation(self, t, fes, population, internal_cost, skill_factor=None):
+    def log_generation(self, t, fes, population, internal_cost, skill_factor=None, extra=None):
         cost = np.array([[f(x) for f in self.functions] for x in population])
         spread = np.mean(np.std(population, axis=0))
         self._writer.writerow([t, fes, *cost.mean(axis=0), *cost.min(axis=0), *cost.max(axis=0),
@@ -59,6 +60,7 @@ class RunLogger:
                'internal_cost': np.where(np.isinf(internal_cost), np.nan, internal_cost).astype(np.float32)}
         if skill_factor is not None:
             row['skill_factor'] = skill_factor.astype(np.int16)
+        row.update(extra or {})
         for key, value in row.items():
             self._raw.setdefault(key, []).append(value)
         self._final_population = population.copy()

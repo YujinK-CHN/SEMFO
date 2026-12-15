@@ -74,6 +74,14 @@ def build_parser():
                     help='Task index to explicitly bias the mating preference, or "None".')
     p.add_argument('--bias-strength', type=float, default=1.0, dest='bias_strength')
 
+    # ───────────────────────── SEMFO2 ────────────────────────────────
+    p.add_argument('--skill-threshold', type=float, default=0.2, dest='skill_threshold',
+                    help='Good at task k if (cost - best_k) / (median_k - best_k) <= this.')
+    p.add_argument('--type-mutation', type=float, default=0.05, dest='type_mutation',
+                    help='Probability that a child switches type (generalist <-> specialist).')
+    p.add_argument('--generalist-share', type=float, default=0.5, dest='generalist_share',
+                    help='Share of generalists in the initial population.')
+
     return p
 
 
