@@ -28,8 +28,17 @@ Every generation (N individuals, K tasks):
      type likes best (ties at random):
        specialist: candidates only among those evaluated on the chooser's task
                    (anyone, if there is no such other); q_b on that task.
-                   So specialists mate within their task, and transfer
-                   between tasks goes only through generalists
+                   Plus one random generalist g, taken instead with
+                   probability rep(g) / (rep(g) + s(k)): rep(g) = share of
+                   g's children (lifetime) that survived, starting neutral as
+                   if 2 children had survived at the average rate; s(k) =
+                   survival rate of the specialist children of task k from
+                   S x S couples. Both rates are exponential averages (weight
+                   0.1 per generation), starting at 0.5. So transfer between
+                   tasks goes only through generalists, and specialists take
+                   it where generalists' children survive about as well as
+                   their own (reputation: generalists supply transfer as a
+                   public good, and are rewarded with partners for it)
        generalist: mean over the partner's evaluated tasks of
                    weakness_a(k) * q_b(k), weakness = 1 - q_a (tasks the
                    chooser was not evaluated on count as fully weak), scaled
@@ -168,10 +177,18 @@ def semfo(budget, config, logger):
     best_so_far = np.nanmin(cost, axis=0)
     offspring = np.zeros(3, int)    # children per parent couple (GG, GS, SS), cumulative
     successes = np.zeros(3, int)    # of those, new best on at least one task
+    # reputation: children each individual had, and how many of them survived (lifetime)
+    kids, kids_survived = np.zeros(N), np.zeros(N)
+    avg_survival = 0.5              # survival rate of all children, averaged over recent generations
+    spec_survival = np.full(K, 0.5)  # s(k): same, for specialist children of task k from S x S couples
+    took_generalist = np.zeros(K, int)    # specialist choices of task k that took the generalist, cumulative
+    spec_choices = np.zeros(K, int)       # all specialist choices of task k, cumulative
 
     def extra():
         return {'type': types.astype(np.int8), 'task': task.astype(np.int8),
-                'offspring_by_couple': offspring.copy(), 'successes_by_couple': successes.copy()}
+                'offspring_by_couple': offspring.copy(), 'successes_by_couple': successes.copy(),
+                'spec_survival': spec_survival.copy(), 'took_generalist': took_generalist.copy(),
+                'spec_choices': spec_choices.copy()}
 
     last_unlogged = None
     for t in budget.generations():
@@ -180,7 +197,8 @@ def semfo(budget, config, logger):
                              [np.random.choice(np.flatnonzero(row == np.nanmax(row))) for row in q])
         choosers = np.random.choice(N, N // 2, p=attract / attract.sum())
 
-        children, child_types, child_tasks, child_eval, child_couple = [], [], [], [], []
+        generalists = np.flatnonzero(types == GENERALIST)
+        children, child_types, child_tasks, child_eval, child_couple, child_parents = [], [], [], [], [], []
         for a in choosers:
             others = np.delete(np.arange(N), a)
             if types[a] == SPECIALIST:    # a specialist only considers those evaluated on its task
@@ -189,6 +207,14 @@ def semfo(budget, config, logger):
             cand = np.random.choice(others, min(n_candidates, len(others)), replace=False)
             pref = preference(a, cand, q, task, types)
             b = np.random.choice(cand[pref == pref.max()])
+            if types[a] == SPECIALIST and len(generalists):
+                # one extra candidate: a random generalist, taken with probability rep / (rep + s(k))
+                g = np.random.choice(generalists)
+                rep = (kids_survived[g] + 2 * avg_survival) / (kids[g] + 2)
+                spec_choices[task[a]] += 1
+                if rep > 0 and np.random.rand() < rep / (rep + spec_survival[task[a]]):
+                    b = g
+                    took_generalist[task[a]] += 1
 
             kid_types = [types[a]] * 2 if types[a] == types[b] else list(np.random.choice([GENERALIST, SPECIALIST], 2))
             kid_types = [1 - k if np.random.rand() < type_mutation else k for k in kid_types]
@@ -210,7 +236,8 @@ def semfo(budget, config, logger):
             child_types += kid_types
             couple = 0 if types[a] + types[b] == 2 else 1 if types[a] != types[b] else 2
             child_couple += [couple, couple]
-        child_types, child_tasks = np.array(child_types), np.array(child_tasks)
+            child_parents += [(a, b), (a, b)]
+        child_types, child_tasks, child_couple = np.array(child_types), np.array(child_tasks), np.array(child_couple)
 
         # stop if this generation's evaluations do not fit the budget
         if budget.used + sum(len(e) for e in child_eval) > budget.max_fes:
@@ -230,7 +257,23 @@ def semfo(budget, config, logger):
         all_types = np.concatenate([types, child_types])
         all_tasks = np.concatenate([task, child_tasks])
         keep = survive(all_cost, N, threshold)
+
+        # reputation bookkeeping: credit both parents of every child, and of every surviving child
+        survived = np.zeros(len(children), bool)
+        survived[keep[keep >= N] - N] = True
+        parents = np.array(child_parents)
+        np.add.at(kids, parents.ravel(), 1)
+        np.add.at(kids_survived, parents[survived].ravel(), 1)
+        avg_survival = 0.9 * avg_survival + 0.1 * survived.mean()
+        for k in range(K):
+            ss = (child_couple == 2) & (child_types == SPECIALIST) & (child_tasks == k)
+            if ss.any():
+                spec_survival[k] = 0.9 * spec_survival[k] + 0.1 * survived[ss].mean()
+        all_kids = np.concatenate([kids, np.zeros(len(children))])
+        all_kids_survived = np.concatenate([kids_survived, np.zeros(len(children))])
+
         population, cost, types, task = all_pop[keep], all_cost[keep], all_types[keep], all_tasks[keep]
+        kids, kids_survived = all_kids[keep], all_kids_survived[keep]
 
         args = (t, budget.used, population, cost, None, extra())
         if budget.log_due():
