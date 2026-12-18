@@ -5,9 +5,11 @@ over the shared search space [0, 1]^50. Every task has minimum cost 0.
   ci_hs ... ni_ls    the nine CEC 2017 two-task problems (arXiv:1706.03470).
                      Optima: ci/pi/ni = complete/partial/no intersection.
                      Landscapes: hs/ms/ls = high/medium/low similarity.
-  shift_none ... shift_large
-                     seven tasks that are the same in all four sets except for
-                     how far apart their optima are (see _shift).
+  shift_*            the COD benchmark (Controlled Optimum Distance): seven
+                     tasks that are the same at every level except for how far
+                     apart their optima are (see _shift). COD_LEVELS lists the
+                     five levels COD-0 ... COD-4; the other shift_* levels are
+                     extra distances used in earlier checks.
 """
 import numpy as np
 
@@ -30,7 +32,10 @@ SHIFT_TASKS = [(sphere, 200, 0), (rosenbrock, 100, 1), (ackley, 100, 0),
                (rastrigin, 100, 0), (griewank, 200, 0), (weierstrass, 1, 0),
                (bounded_schwefel, 1000, 420.9687)]
 # RMS distance per variable between the optima of two tasks (space width = 1)
-SHIFT_LEVELS = {'shift_none': 0.0, 'shift_small': 0.05, 'shift_medium': 0.15, 'shift_large': 0.30}
+SHIFT_LEVELS = {'shift_0': 0.0, 'shift_0002': 0.002, 'shift_0005': 0.005, 'shift_001': 0.01,
+                'shift_002': 0.02, 'shift_005': 0.05, 'shift_015': 0.15, 'shift_03': 0.30}
+# COD-0 ... COD-4: roughly log-spaced, covering the range where transfer stops paying
+COD_LEVELS = ['shift_0', 'shift_0002', 'shift_001', 'shift_005', 'shift_03']
 
 
 def shift_optima(distance):
@@ -63,8 +68,9 @@ CEC17 = {'ci_hs': CI_HS, 'ci_ms': CI_MS, 'ci_ls': CI_LS,
          'pi_hs': PI_HS, 'pi_ms': PI_MS, 'pi_ls': PI_LS,
          'ni_hs': NI_HS, 'ni_ms': NI_MS, 'ni_ls': NI_LS}
 
-BENCHMARK_GROUPS = {'cec17': list(CEC17), 'shift': list(SHIFT_LEVELS)}
-BENCHMARKS = BENCHMARK_GROUPS['cec17'] + BENCHMARK_GROUPS['shift']
+BENCHMARK_GROUPS = {'cec17': list(CEC17), 'cod': COD_LEVELS,
+                    'shift_extra': [b for b in SHIFT_LEVELS if b not in COD_LEVELS]}
+BENCHMARKS = list(CEC17) + list(SHIFT_LEVELS)
 
 
 def make_benchmark(name):
