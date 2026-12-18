@@ -61,9 +61,6 @@ def build_parser():
                     help='A chooser picks the partner its type likes best among this many random others.')
     p.add_argument('--sbxdi-generalist', type=float, default=2, dest='sbxdi_generalist',
                     help='SBX index for children made by generalists (specialists use --sbxdi).')
-    p.add_argument('--reputation', action=argparse.BooleanOptionalAction, default=True,
-                    help='Specialists may take a generalist partner by its reputation. '
-                         '--no-reputation is an ablation. Specialists only: --generalist-share 0 --type-mutation 0.')
 
     return p
 
